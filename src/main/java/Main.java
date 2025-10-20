@@ -41,10 +41,10 @@ public class Main {
                   System.out.println("Received command: " + command);
 
                   if(command.equals("PING")){
-                      sendOutput(clientOutput, "PONG", "SIMPLE_STRING");
+                      sendOutput(clientOutput, "PONG", RespType.SIMPLE_STRING);
                   } else if(command.equals("ECHO")){
                       String echoArgument = commandParts.get(2);
-                      sendOutput(clientOutput, echoArgument, "BULK_STRING");
+                      sendOutput(clientOutput, echoArgument, RespType.BULK_STRING);
                   }
               }
           }
@@ -82,13 +82,29 @@ public class Main {
       return elements;
   }
 
-  private static void sendOutput(BufferedWriter clientOutput, String content, String type) throws IOException{
-      if(type.equals("SIMPLE_STRING")){
-          clientOutput.write("+" + content + "\r\n");
-      } else if(type.equals("BULK_STRING")){
-          clientOutput.write("$" + content.length() + "\r\n");
-          clientOutput.write(content + "\r\n");
+  private static void sendOutput(BufferedWriter clientOutput, String content, RespType type) throws IOException{
+      switch (type) {
+          case SIMPLE_STRING:
+              clientOutput.write(type.getPrefix() + content + "\r\n");
+              break;
+          case BULK_STRING:
+              clientOutput.write(type.getPrefix() + content.length() + "\r\n");
+              clientOutput.write(content + "\r\n");
+              break;
       }
       clientOutput.flush();
+  }
+
+  private enum RespType{
+      SIMPLE_STRING,
+      BULK_STRING;
+
+      public String getPrefix(){
+          switch (this) {
+              case SIMPLE_STRING: return "+";
+              case BULK_STRING: return "$";
+              default: return null;
+          }
+      }
   }
 }
