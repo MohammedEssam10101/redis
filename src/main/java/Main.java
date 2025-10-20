@@ -103,7 +103,7 @@ public class Main {
           switch (this) {
               case SIMPLE_STRING: return "+";
               case BULK_STRING: return "$";
-              default: return null;
+              default: return "";
           }
       }
   }
