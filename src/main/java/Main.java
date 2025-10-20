@@ -1,8 +1,8 @@
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
+import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Main {
   public static void main(String[] args){
@@ -30,17 +30,23 @@ public class Main {
 
   private static void handleClient(Socket clientSocket){
       try{
-          while (true){
-              byte[] input = new byte[1024];
+          BufferedReader clientInput = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+          BufferedWriter clientOutput = new BufferedWriter(new OutputStreamWriter(clientSocket.getOutputStream()));
 
-              InputStream inputStream = clientSocket.getInputStream();
-              inputStream.read(input);
+          String line;
+          while ((line = clientInput.readLine()) != null){
+              if(line.startsWith("*")){
+                  List<String> commandParts = respArrayParser(line, clientInput);
+                  String command = commandParts.getFirst().toUpperCase();
+                  System.out.println("Received command: " + command);
 
-              String inputString = new String(input).trim();
-              System.out.println("Received: " + inputString);
-
-              OutputStream outputStream = clientSocket.getOutputStream();
-              outputStream.write("+PONG\r\n".getBytes());
+                  if(command.equals("PING")){
+                      sendOutput(clientOutput, "PONG", "SIMPLE_STRING");
+                  } else if(command.equals("ECHO")){
+                      String echoArgument = commandParts.get(2);
+                      sendOutput(clientOutput, echoArgument, "BULK_STRING");
+                  }
+              }
           }
       } catch (IOException e) {
           System.out.println("IOException: " + e.getMessage());
@@ -53,5 +59,36 @@ public class Main {
               System.out.println("IOException: " + e.getMessage());
           }
       }
+  }
+
+  private static List<String> respArrayParser(String arrayHeaderLine, BufferedReader clientInput) throws IOException{
+      int numOfElements = Integer.parseInt(arrayHeaderLine.substring(1)); // Remove '*' and parse number of elements
+      List<String> elements = new ArrayList<>(numOfElements);
+
+      for(int i = 0; i < numOfElements; i++){
+          String bulkStringLengthLine = clientInput.readLine(); // Read bulk string length line (e.g., "$4")
+
+          int length = Integer.parseInt(bulkStringLengthLine.substring(1)); // Remove '$' and parse number of characters
+          char[] buffer = new char[length];
+          int totalRead = 0;
+
+          while(totalRead < length){
+              int read = clientInput.read(buffer, totalRead, length - totalRead);
+              totalRead += read;
+          }
+          elements.add(new String(buffer));
+      }
+
+      return elements;
+  }
+
+  private static void sendOutput(BufferedWriter clientOutput, String content, String type) throws IOException{
+      if(type.equals("SIMPLE_STRING")){
+          clientOutput.write("+" + content + "\r\n");
+      } else if(type.equals("BULK_STRING")){
+          clientOutput.write("$" + content.length() + "\r\n");
+          clientOutput.write(content + "\r\n");
+      }
+      clientOutput.flush();
   }
 }
