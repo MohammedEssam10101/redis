@@ -45,15 +45,15 @@ public class Main {
                   if(command.equals("PING")){
                       sendOutput(clientOutput, "PONG", RespType.SIMPLE_STRING);
                   } else if(command.equals("ECHO")){
-                      String echoArgument = commandParts.get(2);
+                      String echoArgument = commandParts.get(1);
                       sendOutput(clientOutput, echoArgument, RespType.BULK_STRING);
                   } else if(command.equals("SET")) {
-                      String key = commandParts.get(2);
-                      String value = commandParts.get(3);
+                      String key = commandParts.get(1);
+                      String value = commandParts.get(2);
                       map.put(key, value);
                       sendOutput(clientOutput, "OK", RespType.SIMPLE_STRING);
                   } else if(command.equals("GET")) {
-                      String key = commandParts.get(2);
+                      String key = commandParts.get(1);
                       String value = map.get(key);
                       sendOutput(clientOutput, value, RespType.BULK_STRING);
                   } else {
@@ -109,8 +109,12 @@ public class Main {
               clientOutput.write(type.getPrefix() + content + newLine);
               break;
           case BULK_STRING:
-              clientOutput.write(type.getPrefix() + content.length() + newLine);
-              clientOutput.write(content + newLine);
+              if(content != null){
+                  clientOutput.write(type.getPrefix() + content.length() + newLine);
+                  clientOutput.write(content + newLine);
+              } else {
+                  clientOutput.write(type.getPrefix() + -1 + newLine);
+              }
               break;
       }
       clientOutput.flush();
