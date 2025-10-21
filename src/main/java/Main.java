@@ -83,13 +83,14 @@ public class Main {
   }
 
   private static void sendOutput(BufferedWriter clientOutput, String content, RespType type) throws IOException{
+      final String newLine = "\r\n";
       switch (type) {
           case SIMPLE_STRING:
-              clientOutput.write(type.getPrefix() + content + "\r\n");
+              clientOutput.write(type.getPrefix() + content + newLine);
               break;
           case BULK_STRING:
-              clientOutput.write(type.getPrefix() + content.length() + "\r\n");
-              clientOutput.write(content + "\r\n");
+              clientOutput.write(type.getPrefix() + content.length() + newLine);
+              clientOutput.write(content + newLine);
               break;
       }
       clientOutput.flush();
