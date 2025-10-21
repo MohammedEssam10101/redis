@@ -68,6 +68,11 @@ public class Main {
       for(int i = 0; i < numOfElements; i++){
           String bulkStringLengthLine = clientInput.readLine(); // Read bulk string length line (e.g., "$4")
 
+          if (bulkStringLengthLine == null) throw new IOException("Unexpected end of stream while parsing bulk string length");
+          if (!bulkStringLengthLine.startsWith("$")) {
+              throw new IOException("Malformed RESP: Expected bulk string length, got '" + bulkStringLengthLine + "'");
+          }
+
           int length = Integer.parseInt(bulkStringLengthLine.substring(1)); // Remove '$' and parse number of characters
           char[] buffer = new char[length];
           int totalRead = 0;
