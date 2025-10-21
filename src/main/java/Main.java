@@ -43,7 +43,7 @@ public class Main {
                   if(command.equals("PING")){
                       sendOutput(clientOutput, "PONG", RespType.SIMPLE_STRING);
                   } else if(command.equals("ECHO")){
-                      String echoArgument = commandParts.get(2);
+                      String echoArgument = commandParts.get(1);
                       sendOutput(clientOutput, echoArgument, RespType.BULK_STRING);
                   }
               }
