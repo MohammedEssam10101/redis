@@ -2,6 +2,7 @@ import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 public class Main {
@@ -34,6 +35,7 @@ public class Main {
           BufferedWriter clientOutput = new BufferedWriter(new OutputStreamWriter(clientSocket.getOutputStream()));
 
           String line;
+          HashMap<String, String> map = new HashMap<>();
           while ((line = clientInput.readLine()) != null){
               if(line.startsWith("*")){
                   List<String> commandParts = respArrayParser(line, clientInput);
@@ -43,8 +45,19 @@ public class Main {
                   if(command.equals("PING")){
                       sendOutput(clientOutput, "PONG", RespType.SIMPLE_STRING);
                   } else if(command.equals("ECHO")){
-                      String echoArgument = commandParts.get(1);
+                      String echoArgument = commandParts.get(2);
                       sendOutput(clientOutput, echoArgument, RespType.BULK_STRING);
+                  } else if(command.equals("SET")) {
+                      String key = commandParts.get(2);
+                      String value = commandParts.get(3);
+                      map.put(key, value);
+                      sendOutput(clientOutput, "OK", RespType.SIMPLE_STRING);
+                  } else if(command.equals("GET")) {
+                      String key = commandParts.get(2);
+                      String value = map.get(key);
+                      sendOutput(clientOutput, value, RespType.BULK_STRING);
+                  } else {
+                      System.out.println("Unsupported command!");
                   }
               }
           }
