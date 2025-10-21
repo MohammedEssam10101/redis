@@ -68,13 +68,6 @@ public class Main {
       for(int i = 0; i < numOfElements; i++){
           String bulkStringLengthLine = clientInput.readLine(); // Read bulk string length line (e.g., "$4")
 
-          if (bulkStringLengthLine == null) throw new IOException("Unexpected end of stream while parsing bulk string length");
-          if (!bulkStringLengthLine.startsWith("$")) {
-              System.out.println("bulkStringLengthLine : " + bulkStringLengthLine);
-              System.out.println("List : " + elements);
-              throw new IOException("Malformed RESP: Expected bulk string length, got '" + bulkStringLengthLine + "'");
-          }
-
           int length = Integer.parseInt(bulkStringLengthLine.substring(1)); // Remove '$' and parse number of characters
           char[] buffer = new char[length];
           int totalRead = 0;
@@ -84,6 +77,13 @@ public class Main {
               totalRead += read;
           }
           elements.add(new String(buffer));
+
+          // Reading and discarding the newline "\r\n" that follows the bulk string content
+          String crlf = clientInput.readLine();
+          if (crlf == null || !crlf.isEmpty()) { // Expect an empty line (just \r\n)
+              // This check ensures it's indeed an empty line after content, otherwise malformed
+              throw new IOException("Malformed RESP: Expected CRLF after bulk string content, got '" + crlf + "'");
+          }
       }
 
       return elements;
