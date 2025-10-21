@@ -71,6 +71,7 @@ public class Main {
           if (bulkStringLengthLine == null) throw new IOException("Unexpected end of stream while parsing bulk string length");
           if (!bulkStringLengthLine.startsWith("$")) {
               System.out.println("bulkStringLengthLine : " + bulkStringLengthLine);
+              System.out.println("List : " + elements);
               throw new IOException("Malformed RESP: Expected bulk string length, got '" + bulkStringLengthLine + "'");
           }
 
