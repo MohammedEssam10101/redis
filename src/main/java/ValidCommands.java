@@ -2,5 +2,6 @@ public enum ValidCommands {
     PING,
     ECHO,
     SET,
-    GET;
+    GET,
+    CONFIG;
 }

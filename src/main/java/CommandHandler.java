@@ -32,13 +32,14 @@ public class CommandHandler {
                             sendOutput(clientOutput, "OK", RespType.SIMPLE_STRING);
                             break;
                         case ValidCommands.GET:
-                            String getArgument = commandParts.get(1);
-                            if (getArgument.equalsIgnoreCase("CONFIG")){ // GET CONFIG
-                                List<String> listElements = getConfigCommand(commandParts.get(2));
-                                sendRespArray(clientOutput, listElements);
-                            } else { // GET key value
                                 String value = getCommand(commandParts, map);
                                 sendOutput(clientOutput, value, RespType.BULK_STRING);
+                            break;
+                        case ValidCommands.CONFIG:
+                            String configArgument = commandParts.get(1);
+                            if (configArgument.equalsIgnoreCase("GET")){ // CONFIG GET
+                                List<String> listElements = configGetCommand(commandParts.get(2));
+                                sendRespArray(clientOutput, listElements);
                             }
                             break;
                         default:
@@ -152,7 +153,7 @@ public class CommandHandler {
         }
         return value;
     }
-    private static List<String> getConfigCommand(String argument){
+    private static List<String> configGetCommand(String argument){
         List<String> arrayElements = new ArrayList<>();
         switch(argument){
             case "--dir":
