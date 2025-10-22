@@ -10,6 +10,7 @@ public class Main {
     static String rdbFilename;
 
   public static void main(String[] args){
+       parseArguments(args);
        ServerSocket serverSocket = null;
        int port = 6379;
        try {

@@ -85,7 +85,6 @@ public class CommandHandler {
     /* Client Output Methods */
     private static void sendRespArray(BufferedWriter clientOutput, List<String> arrayElements) throws IOException{
         final String newLine = "\r\n";
-        System.out.println("String array elements: " + arrayElements);
         if(!arrayElements.isEmpty()){
             clientOutput.write("*" + arrayElements.size() + newLine);
             for(String stringElement : arrayElements){
