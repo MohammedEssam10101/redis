@@ -35,7 +35,7 @@ public class Main {
           BufferedWriter clientOutput = new BufferedWriter(new OutputStreamWriter(clientSocket.getOutputStream()));
 
           String line;
-          HashMap<String, String> map = new HashMap<>();
+          HashMap<String, valueWithExpiry> map = new HashMap<>();
           while ((line = clientInput.readLine()) != null){
               if(line.startsWith("*")){
                   List<String> commandParts = respArrayParser(line, clientInput);
@@ -50,11 +50,24 @@ public class Main {
                   } else if(command.equals("SET")) {
                       String key = commandParts.get(1);
                       String value = commandParts.get(2);
-                      map.put(key, value);
+                      if (commandParts.size() > 4 && commandParts.get(3).equalsIgnoreCase("EX")) {
+                          Long expiry = Long.parseLong(commandParts.get(4));
+                          map.put(key, new valueWithExpiry(value, System.currentTimeMillis() + expiry * 1000L));
+                      } else if (commandParts.size() > 4 && commandParts.get(3).equalsIgnoreCase("PX")) {
+                          Long expiry = Long.parseLong(commandParts.get(4));
+                          map.put(key, new valueWithExpiry(value, System.currentTimeMillis() + expiry));
+                      } else {
+                          map.put(key, new valueWithExpiry(value));
+                      }
                       sendOutput(clientOutput, "OK", RespType.SIMPLE_STRING);
                   } else if(command.equals("GET")) {
                       String key = commandParts.get(1);
-                      String value = map.get(key);
+                      String value;
+                      if (!map.get(key).isExpired()) {
+                          value = map.get(key).getValue();
+                      } else {
+                          value = null; // This will send a null bulk string in sendOutput method
+                      }
                       sendOutput(clientOutput, value, RespType.BULK_STRING);
                   } else {
                       System.out.println("Unsupported command!");
