@@ -156,17 +156,17 @@ public class CommandHandler {
     private static List<String> configGetCommand(String argument){
         List<String> arrayElements = new ArrayList<>();
         switch(argument){
-            case "--dir":
+            case "dir":
                 arrayElements.add("dir");
                 arrayElements.add(DEFAULT_RDB_DIR);
 
                 break;
-            case "--dbfilename":
+            case "dbfilename":
                 arrayElements.add("dbfilename");
                 arrayElements.add(DEFAULT_RDB_FILENAME);
                 break;
             default:
-                System.out.println("Unsupported GET CONFIG argument.");
+                System.out.println("Unsupported CONFIG GET argument.");
         }
         return arrayElements;
     }
