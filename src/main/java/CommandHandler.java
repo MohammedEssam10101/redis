@@ -34,7 +34,8 @@ public class CommandHandler {
                         case ValidCommands.GET:
                             String getArgument = commandParts.get(1);
                             if (getArgument.equalsIgnoreCase("CONFIG")){ // GET CONFIG
-                                getConfigCommand(commandParts.get(2));
+                                List<String> listElements = getConfigCommand(commandParts.get(2));
+                                sendRespArray(clientOutput, listElements);
                             } else { // GET key value
                                 String value = getCommand(commandParts, map);
                                 sendOutput(clientOutput, value, RespType.BULK_STRING);
@@ -84,14 +85,15 @@ public class CommandHandler {
     }
 
     /* Client Output Methods */
-    private static void sendRespArray(BufferedWriter clientOutput, List<String> stringList) throws IOException{
+    private static void sendRespArray(BufferedWriter clientOutput, List<String> arrayElements) throws IOException{
         final String newLine = "\r\n";
-        if(!stringList.isEmpty()){
-            clientOutput.write("*" + stringList.size() + newLine);
-            for(String stringElement : stringList){
+        if(!arrayElements.isEmpty()){
+            clientOutput.write("*" + arrayElements.size() + newLine);
+            for(String stringElement : arrayElements){
                 clientOutput.write(RespType.BULK_STRING.getPrefix() + stringElement.length() + newLine);
                 clientOutput.write(stringElement + newLine);
             }
+            clientOutput.flush();
         }
     }
 
@@ -150,19 +152,21 @@ public class CommandHandler {
         }
         return value;
     }
-    private static void getConfigCommand(String argument){
-        List<String> stringList = new ArrayList<>();
+    private static List<String> getConfigCommand(String argument){
+        List<String> arrayElements = new ArrayList<>();
         switch(argument){
             case "--dir":
-                stringList.add("dir");
-                stringList.add(DEFAULT_RDB_DIR);
+                arrayElements.add("dir");
+                arrayElements.add(DEFAULT_RDB_DIR);
+
                 break;
             case "--dbfilename":
-                stringList.add("dbfilename");
-                stringList.add(DEFAULT_RDB_FILENAME);
+                arrayElements.add("dbfilename");
+                arrayElements.add(DEFAULT_RDB_FILENAME);
                 break;
             default:
                 System.out.println("Unsupported GET CONFIG argument.");
         }
+        return arrayElements;
     }
 }
