@@ -6,6 +6,9 @@ import java.util.HashMap;
 import java.util.List;
 
 public class CommandHandler {
+    private static final String DEFAULT_RDB_DIR = "/tmp/redis-files";
+    private static final String DEFAULT_RDB_FILENAME = "dump.rdb";
+
     public static void handleCommand(BufferedReader clientInput, BufferedWriter clientOutput, HashMap<String, valueWithExpiry> map){
         String line;
         try{
@@ -29,14 +32,13 @@ public class CommandHandler {
                             sendOutput(clientOutput, "OK", RespType.SIMPLE_STRING);
                             break;
                         case ValidCommands.GET:
-                            String key = commandParts.get(1);
-                            String value;
-                            if (!map.get(key).isExpired()) {
-                                value = map.get(key).getValue();
-                            } else {
-                                value = null; // This will send a null bulk string in sendOutput method
+                            String getArgument = commandParts.get(1);
+                            if (getArgument.equalsIgnoreCase("CONFIG")){ // GET CONFIG
+                                getConfigCommand(commandParts.get(2));
+                            } else { // GET key value
+                                String value = getCommand(commandParts, map);
+                                sendOutput(clientOutput, value, RespType.BULK_STRING);
                             }
-                            sendOutput(clientOutput, value, RespType.BULK_STRING);
                             break;
                         default:
                             System.out.println("Unsupported command!");
@@ -52,6 +54,7 @@ public class CommandHandler {
         }
     }
 
+    /* Client Input Parsing Method */
     private static List<String> respArrayParser(String arrayHeaderLine, BufferedReader clientInput) throws IOException {
         int numOfElements = Integer.parseInt(arrayHeaderLine.substring(1)); // Remove '*' and parse number of elements
         List<String> elements = new ArrayList<>(numOfElements);
@@ -78,6 +81,18 @@ public class CommandHandler {
         }
 
         return elements;
+    }
+
+    /* Client Output Methods */
+    private static void sendRespArray(BufferedWriter clientOutput, List<String> stringList) throws IOException{
+        final String newLine = "\r\n";
+        if(!stringList.isEmpty()){
+            clientOutput.write("*" + stringList.size() + newLine);
+            for(String stringElement : stringList){
+                clientOutput.write(RespType.BULK_STRING.getPrefix() + stringElement.length() + newLine);
+                clientOutput.write(stringElement + newLine);
+            }
+        }
     }
 
     private static void sendOutput(BufferedWriter clientOutput, String content, RespType type) throws IOException{
@@ -111,6 +126,7 @@ public class CommandHandler {
         }
     }
 
+    /* Commands Implementation Methods */
     private static void setCommand(List<String> commandParts, HashMap<String, valueWithExpiry> map){
         String key = commandParts.get(1);
         String value = commandParts.get(2);
@@ -122,6 +138,31 @@ public class CommandHandler {
             map.put(key, new valueWithExpiry(value, System.currentTimeMillis() + expiry));
         } else {
             map.put(key, new valueWithExpiry(value));
+        }
+    }
+    private static String getCommand(List<String> commandParts, HashMap<String, valueWithExpiry> map){
+        String key = commandParts.get(1);
+        String value;
+        if (!map.get(key).isExpired()) {
+            value = map.get(key).getValue();
+        } else {
+            value = null; // This will send a null bulk string in sendOutput method
+        }
+        return value;
+    }
+    private static void getConfigCommand(String argument){
+        List<String> stringList = new ArrayList<>();
+        switch(argument){
+            case "--dir":
+                stringList.add("dir");
+                stringList.add(DEFAULT_RDB_DIR);
+                break;
+            case "--dbfilename":
+                stringList.add("dbfilename");
+                stringList.add(DEFAULT_RDB_FILENAME);
+                break;
+            default:
+                System.out.println("Unsupported GET CONFIG argument.");
         }
     }
 }
