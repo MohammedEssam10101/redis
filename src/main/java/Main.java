@@ -62,7 +62,7 @@ public class Main {
                       i++;
                   }
                   break;
-              case "--bdfilename":
+              case "--dbfilename":
                   if(i + 1 < args.length){
                       rdbFilename = args[i+1];
                       i++;
