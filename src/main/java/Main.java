@@ -1,11 +1,14 @@
 import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 
 public class Main {
+    private static final String DEFAULT_RDB_DIR = "/tmp/redis-files";
+    private static final String DEFAULT_RDB_FILENAME = "dump.rdb";
+    static String rdbDir;
+    static String rdbFilename;
+
   public static void main(String[] args){
        ServerSocket serverSocket = null;
        int port = 6379;
@@ -46,6 +49,27 @@ public class Main {
               }
           } catch (IOException e) {
               System.out.println("IOException: " + e.getMessage());
+          }
+      }
+  }
+
+  private static void parseArguments(String[] args){
+      for(int i = 0; i < args.length; i++){
+          switch(args[i]){
+              case "--dir":
+                  if(i + 1 < args.length){
+                      rdbDir = args[i+1];
+                      i++;
+                  }
+                  break;
+              case "--bdfilename":
+                  if(i + 1 < args.length){
+                      rdbFilename = args[i+1];
+                      i++;
+                  }
+                  break;
+              default:
+                  System.out.println("Unsupported argument");
           }
       }
   }

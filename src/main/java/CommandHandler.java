@@ -6,9 +6,6 @@ import java.util.HashMap;
 import java.util.List;
 
 public class CommandHandler {
-    private static final String DEFAULT_RDB_DIR = "/tmp/redis-files";
-    private static final String DEFAULT_RDB_FILENAME = "dump.rdb";
-
     public static void handleCommand(BufferedReader clientInput, BufferedWriter clientOutput, HashMap<String, valueWithExpiry> map){
         String line;
         try{
@@ -158,12 +155,12 @@ public class CommandHandler {
         switch(argument){
             case "dir":
                 arrayElements.add("dir");
-                arrayElements.add(DEFAULT_RDB_DIR);
+                arrayElements.add(Main.rdbDir);
 
                 break;
             case "dbfilename":
                 arrayElements.add("dbfilename");
-                arrayElements.add(DEFAULT_RDB_FILENAME);
+                arrayElements.add(Main.rdbFilename);
                 break;
             default:
                 System.out.println("Unsupported CONFIG GET argument.");
