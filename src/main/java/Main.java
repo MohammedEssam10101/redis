@@ -1,7 +1,8 @@
+import storage.Storage;
+
 import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.util.HashMap;
 
 public class Main {
     private static final String DEFAULT_RDB_DIR = "/tmp/redis-files";
@@ -11,6 +12,7 @@ public class Main {
 
   public static void main(String[] args){
        parseArguments(args);
+       Storage redisStorage = new Storage();
        ServerSocket serverSocket = null;
        int port = 6379;
        try {
@@ -26,21 +28,19 @@ public class Main {
 
              System.out.println("New client connected successfully!");
 
-             new Thread( () -> handleClient(clientSocket) ).start();
+             new Thread( () -> handleClient(clientSocket, redisStorage) ).start();
          }
        } catch (IOException e) {
          System.out.println("IOException: " + e.getMessage());
        }
   }
 
-  private static void handleClient(Socket clientSocket){
+  private static void handleClient(Socket clientSocket, Storage redisStorage){
       try{
           BufferedReader clientInput = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
           BufferedWriter clientOutput = new BufferedWriter(new OutputStreamWriter(clientSocket.getOutputStream()));
 
-          HashMap<String, valueWithExpiry> map = new HashMap<>();
-
-          CommandHandler.handleCommand(clientInput, clientOutput, map);
+          CommandHandler.handleCommand(clientInput, clientOutput, redisStorage);
       } catch (IOException e) {
           System.out.println("IOException: " + e.getMessage());
       } finally {

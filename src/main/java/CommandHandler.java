@@ -1,12 +1,13 @@
+import storage.Storage;
+
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 
 public class CommandHandler {
-    public static void handleCommand(BufferedReader clientInput, BufferedWriter clientOutput, HashMap<String, valueWithExpiry> map){
+    public static void handleCommand(BufferedReader clientInput, BufferedWriter clientOutput, Storage redisStorage){
         String line;
         try{
             while ((line = clientInput.readLine()) != null){
@@ -25,11 +26,11 @@ public class CommandHandler {
                             sendOutput(clientOutput, echoArgument, RespType.BULK_STRING);
                             break;
                         case ValidCommands.SET:
-                            setCommand(commandParts, map);
+                            setCommand(commandParts, redisStorage);
                             sendOutput(clientOutput, "OK", RespType.SIMPLE_STRING);
                             break;
                         case ValidCommands.GET:
-                                String value = getCommand(commandParts, map);
+                                String value = getCommand(commandParts, redisStorage);
                                 sendOutput(clientOutput, value, RespType.BULK_STRING);
                             break;
                         case ValidCommands.CONFIG:
@@ -127,28 +128,22 @@ public class CommandHandler {
     }
 
     /* Commands Implementation Methods */
-    private static void setCommand(List<String> commandParts, HashMap<String, valueWithExpiry> map){
+    private static void setCommand(List<String> commandParts, Storage redisStorage){
         String key = commandParts.get(1);
         String value = commandParts.get(2);
         if (commandParts.size() > 4 && commandParts.get(3).equalsIgnoreCase("EX")) {
             Long expiry = Long.parseLong(commandParts.get(4));
-            map.put(key, new valueWithExpiry(value, System.currentTimeMillis() + expiry * 1000L));
+            redisStorage.setValueExpiry(key, value, System.currentTimeMillis() + expiry * 1000L);
         } else if (commandParts.size() > 4 && commandParts.get(3).equalsIgnoreCase("PX")) {
             Long expiry = Long.parseLong(commandParts.get(4));
-            map.put(key, new valueWithExpiry(value, System.currentTimeMillis() + expiry));
+            redisStorage.setValueExpiry(key, value, System.currentTimeMillis() + expiry);
         } else {
-            map.put(key, new valueWithExpiry(value));
+            redisStorage.setValue(key, value);
         }
     }
-    private static String getCommand(List<String> commandParts, HashMap<String, valueWithExpiry> map){
+    private static String getCommand(List<String> commandParts, Storage redisStorage){
         String key = commandParts.get(1);
-        String value;
-        if (!map.get(key).isExpired()) {
-            value = map.get(key).getValue();
-        } else {
-            value = null; // This will send a null bulk string in sendOutput method
-        }
-        return value;
+        return redisStorage.getValue(key);
     }
     private static List<String> configGetCommand(String argument){
         List<String> arrayElements = new ArrayList<>();

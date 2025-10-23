@@ -1,13 +1,16 @@
-public class valueWithExpiry{
+package storage;
+
+public class ValueWithExpiry {
     String value;
     Long expiry;
-    valueWithExpiry(String value, Long expiry){
+    ValueWithExpiry(String value, Long expiry){
         this.value = value;
         this.expiry = expiry;
     }
-    valueWithExpiry(String value){
+    ValueWithExpiry(String value){
         this.value = value;
     }
+
     public void setValue(String value, Long expiry) {
         this.value = value;
         this.expiry = expiry;
