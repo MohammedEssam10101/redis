@@ -3,5 +3,6 @@ public enum ValidCommands {
     ECHO,
     SET,
     GET,
-    CONFIG;
+    CONFIG,
+    KEYS;
 }

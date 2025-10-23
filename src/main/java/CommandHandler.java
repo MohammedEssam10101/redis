@@ -1,4 +1,4 @@
-import storage.Storage;
+import storage.RedisStorage;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CommandHandler {
-    public static void handleCommand(BufferedReader clientInput, BufferedWriter clientOutput, Storage redisStorage){
+    public static void handleCommand(BufferedReader clientInput, BufferedWriter clientOutput, RedisStorage storage){
         String line;
         try{
             while ((line = clientInput.readLine()) != null){
@@ -26,11 +26,11 @@ public class CommandHandler {
                             sendOutput(clientOutput, echoArgument, RespType.BULK_STRING);
                             break;
                         case ValidCommands.SET:
-                            setCommand(commandParts, redisStorage);
+                            setCommand(commandParts, storage);
                             sendOutput(clientOutput, "OK", RespType.SIMPLE_STRING);
                             break;
                         case ValidCommands.GET:
-                                String value = getCommand(commandParts, redisStorage);
+                                String value = getCommand(commandParts, storage);
                                 sendOutput(clientOutput, value, RespType.BULK_STRING);
                             break;
                         case ValidCommands.CONFIG:
@@ -39,6 +39,10 @@ public class CommandHandler {
                                 List<String> listElements = configGetCommand(commandParts.get(2));
                                 sendRespArray(clientOutput, listElements);
                             }
+                            break;
+                        case ValidCommands.KEYS:
+                            List<String> results = keysCommand(commandParts, storage);
+                            sendRespArray(clientOutput, results);
                             break;
                         default:
                             System.out.println("Unsupported command!");
@@ -86,7 +90,7 @@ public class CommandHandler {
     /* Client Output Methods */
     private static void sendRespArray(BufferedWriter clientOutput, List<String> arrayElements) throws IOException{
         final String newLine = "\r\n";
-        if(!arrayElements.isEmpty()){
+        if(arrayElements != null){
             clientOutput.write("*" + arrayElements.size() + newLine);
             for(String stringElement : arrayElements){
                 clientOutput.write(RespType.BULK_STRING.getPrefix() + stringElement.length() + newLine);
@@ -128,22 +132,22 @@ public class CommandHandler {
     }
 
     /* Commands Implementation Methods */
-    private static void setCommand(List<String> commandParts, Storage redisStorage){
+    private static void setCommand(List<String> commandParts, RedisStorage storage){
         String key = commandParts.get(1);
         String value = commandParts.get(2);
         if (commandParts.size() > 4 && commandParts.get(3).equalsIgnoreCase("EX")) {
             Long expiry = Long.parseLong(commandParts.get(4));
-            redisStorage.setValueExpiry(key, value, System.currentTimeMillis() + expiry * 1000L);
+            storage.set(key, value, System.currentTimeMillis() + expiry * 1000L);
         } else if (commandParts.size() > 4 && commandParts.get(3).equalsIgnoreCase("PX")) {
             Long expiry = Long.parseLong(commandParts.get(4));
-            redisStorage.setValueExpiry(key, value, System.currentTimeMillis() + expiry);
+            storage.set(key, value, System.currentTimeMillis() + expiry);
         } else {
-            redisStorage.setValue(key, value);
+            storage.set(key, value);
         }
     }
-    private static String getCommand(List<String> commandParts, Storage redisStorage){
+    private static String getCommand(List<String> commandParts, RedisStorage storage){
         String key = commandParts.get(1);
-        return redisStorage.getValue(key);
+        return storage.get(key);
     }
     private static List<String> configGetCommand(String argument){
         List<String> arrayElements = new ArrayList<>();
@@ -151,7 +155,6 @@ public class CommandHandler {
             case "dir":
                 arrayElements.add("dir");
                 arrayElements.add(Main.rdbDir);
-
                 break;
             case "dbfilename":
                 arrayElements.add("dbfilename");
@@ -161,5 +164,21 @@ public class CommandHandler {
                 System.out.println("Unsupported CONFIG GET argument.");
         }
         return arrayElements;
+    }
+    private static List<String> keysCommand(List<String> commandParts, RedisStorage storage){
+        String keysArgument = commandParts.get(1);
+        List<String> results = new ArrayList<>();
+
+        if(keysArgument != null){
+            switch(keysArgument){
+                case "*":
+                    results = storage.getKeys();
+                    break;
+                default:
+                    System.out.println("Unsupported argument for 'KEYS' command");
+                    break;
+            }
+        }
+        return results;
     }
 }

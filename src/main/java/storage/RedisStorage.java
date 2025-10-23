@@ -4,16 +4,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class Storage {
+public class RedisStorage {
     public final ConcurrentHashMap<String, ValueWithExpiry> map = new ConcurrentHashMap<>();
 
-    public void setValue(String key, String value){
+    public void set(String key, String value){
         map.put(key, new ValueWithExpiry(value));
     }
-    public void setValueExpiry(String key, String value, Long expiry){
+    public void set(String key, String value, Long expiry){
         map.put(key, new ValueWithExpiry(value, expiry));
     }
-    public String getValue(String key){
+    public String get(String key){
         ValueWithExpiry valueObject =  map.get(key);
 
         if(valueObject != null && !valueObject.isExpired()){
@@ -22,7 +22,7 @@ public class Storage {
             return null;
         }
     }
-    public List<String> getAllKeys(){
+    public List<String> getKeys(){
         List<String> keys = new ArrayList<>(map.keySet());
 
         keys.removeIf(key -> {
