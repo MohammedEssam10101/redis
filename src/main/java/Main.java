@@ -1,3 +1,4 @@
+import storage.RDBReader;
 import storage.RedisStorage;
 
 import java.io.*;
@@ -13,6 +14,7 @@ public class Main {
   public static void main(String[] args){
        parseArguments(args);
        RedisStorage storage = new RedisStorage();
+       RDBReader.loadFromFile(rdbDir, rdbFilename, storage);
        ServerSocket serverSocket = null;
        int port = 6379;
        try {
@@ -70,7 +72,11 @@ public class Main {
                   }
                   break;
               default:
+                  rdbDir = DEFAULT_RDB_DIR;
+                  rdbFilename = DEFAULT_RDB_FILENAME;
+
                   System.out.println("Unsupported argument");
+                  break;
           }
       }
   }
