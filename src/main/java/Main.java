@@ -8,8 +8,8 @@ import java.net.Socket;
 public class Main {
     private static final String DEFAULT_RDB_DIR = "/tmp/redis-files";
     private static final String DEFAULT_RDB_FILENAME = "dump.rdb";
-    static String rdbDir;
-    static String rdbFilename;
+    static String rdbDir = DEFAULT_RDB_DIR;
+    static String rdbFilename = DEFAULT_RDB_FILENAME;
 
   public static void main(String[] args){
        parseArguments(args);
@@ -72,9 +72,6 @@ public class Main {
                   }
                   break;
               default:
-                  rdbDir = DEFAULT_RDB_DIR;
-                  rdbFilename = DEFAULT_RDB_FILENAME;
-
                   System.out.println("Unsupported argument");
                   break;
           }
