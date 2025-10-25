@@ -66,7 +66,7 @@ public class RDBReader {
                 case 0xFE: // SELECTDB
                     int dbNumber = readLength(in);
                     System.out.println("Selecting database: " + dbNumber);
-                    // We only support DB 0 for now
+                    // Only supporting DB 0 so far
                     break;
 
                 case 0xFD: // EXPIRETIME (seconds)
