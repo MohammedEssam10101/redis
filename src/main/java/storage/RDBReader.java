@@ -10,14 +10,6 @@ public class RDBReader {
 
     private static final String RDB_MAGIC = "REDIS";
 
-    /**
-     * Load data from an RDB file into the Redis store
-     *
-     * @param directory The directory containing the RDB file
-     * @param filename The name of the RDB file
-     * @param store The RedisStore to load data into
-     * @return true if file was successfully loaded, false if file doesn't exist
-     */
     public static boolean loadFromFile(String directory, String filename, RedisStorage store) {
         Path filePath = Paths.get(directory, filename);
 
