@@ -10,13 +10,15 @@ public class Main {
     private static final String DEFAULT_RDB_FILENAME = "dump.rdb";
     static String rdbDir = DEFAULT_RDB_DIR;
     static String rdbFilename = DEFAULT_RDB_FILENAME;
+    private static final int DEFAULT_PORT = 6379;
+    static int port = DEFAULT_PORT;
 
   public static void main(String[] args){
        parseArguments(args);
        RedisStorage storage = new RedisStorage();
        RDBReader.loadFromFile(rdbDir, rdbFilename, storage);
        ServerSocket serverSocket = null;
-       int port = 6379;
+
        try {
          serverSocket = new ServerSocket(port);
 
@@ -71,6 +73,11 @@ public class Main {
                       i++;
                   }
                   break;
+              case "--port":
+                  if(i + 1 < args.length){
+                      port = Integer.parseInt(args[i+1]);
+                      i++;
+                  }
               default:
                   System.out.println("Unsupported argument");
                   break;
