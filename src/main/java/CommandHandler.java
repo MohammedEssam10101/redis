@@ -44,6 +44,12 @@ public class CommandHandler {
                             List<String> results = keysCommand(commandParts, storage);
                             sendRespArray(clientOutput, results);
                             break;
+                        case ValidCommands.INFO:
+                            List<String> info = infoCommand(commandParts);
+                            for(String bulkString : info){
+                                sendOutput(clientOutput, bulkString, RespType.BULK_STRING);
+                            }
+                            break;
                         default:
                             System.out.println("Unsupported command!");
                             break;
@@ -180,5 +186,19 @@ public class CommandHandler {
             }
         }
         return results;
+    }
+    private static List<String> infoCommand(List<String> commandParts){
+        String infoArgument = commandParts.get(1);
+        List<String> info = new ArrayList<>();
+        switch(infoArgument){
+            case "replication":
+                info.add("#replication");
+                info.add("role:master");
+                return info;
+            default:
+                System.out.println("Unsupported argument for INFO command");
+                break;
+        }
+        return info;
     }
 }
