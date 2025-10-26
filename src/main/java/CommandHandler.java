@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CommandHandler {
-    public static void handleCommand(BufferedReader clientInput, BufferedWriter clientOutput, RedisStorage storage){
+    public static void handleCommand(BufferedReader clientInput, BufferedWriter clientOutput, RedisStorage storage, Info info){
         String line;
         try{
             while ((line = clientInput.readLine()) != null){
@@ -45,8 +45,8 @@ public class CommandHandler {
                             sendRespArray(clientOutput, results);
                             break;
                         case ValidCommands.INFO:
-                            String info = infoCommand(commandParts);
-                            sendOutput(clientOutput, info, RespType.BULK_STRING);
+                            String infoString = infoCommand(commandParts, info);
+                            sendOutput(clientOutput, infoString, RespType.BULK_STRING);
                             break;
                         default:
                             System.out.println("Unsupported command!");
@@ -185,18 +185,17 @@ public class CommandHandler {
         }
         return results;
     }
-    private static String infoCommand(List<String> commandParts){
+    private static String infoCommand(List<String> commandParts, Info info){
         String infoArgument = commandParts.get(1);
-        String info = "";
+        String infoString = null;
         switch(infoArgument){
             case "replication":
-                info += "#replication\n";
-                info += "role:master";
-                return info;
+                infoString = info.replicationInfo();
+                return infoString;
             default:
                 System.out.println("Unsupported argument for INFO command");
                 break;
         }
-        return info;
+        return infoString;
     }
 }

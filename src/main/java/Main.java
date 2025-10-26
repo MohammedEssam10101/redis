@@ -12,9 +12,11 @@ public class Main {
     static String rdbFilename = DEFAULT_RDB_FILENAME;
     private static final int DEFAULT_PORT = 6379;
     static int port = DEFAULT_PORT;
+    static String role = "master";
 
   public static void main(String[] args){
        parseArguments(args);
+       Info info = new Info(role);
        RedisStorage storage = new RedisStorage();
        RDBReader.loadFromFile(rdbDir, rdbFilename, storage);
        ServerSocket serverSocket = null;
@@ -32,19 +34,19 @@ public class Main {
 
              System.out.println("New client connected successfully!");
 
-             new Thread( () -> handleClient(clientSocket, storage) ).start();
+             new Thread( () -> handleClient(clientSocket, storage, info) ).start();
          }
        } catch (IOException e) {
          System.out.println("IOException: " + e.getMessage());
        }
   }
 
-  private static void handleClient(Socket clientSocket, RedisStorage storage){
+  private static void handleClient(Socket clientSocket, RedisStorage storage, Info info){
       try{
           BufferedReader clientInput = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
           BufferedWriter clientOutput = new BufferedWriter(new OutputStreamWriter(clientSocket.getOutputStream()));
 
-          CommandHandler.handleCommand(clientInput, clientOutput, storage);
+          CommandHandler.handleCommand(clientInput, clientOutput, storage, info);
       } catch (IOException e) {
           System.out.println("IOException: " + e.getMessage());
       } finally {
@@ -77,6 +79,9 @@ public class Main {
                   if(i + 1 < args.length){
                       port = Integer.parseInt(args[i+1]);
                       i++;
+                  }
+                  if(i+1 < args.length && args[i+1].equals("--replicaof")){
+                      role = "slave";
                   }
               default:
                   System.out.println("Unsupported argument");
