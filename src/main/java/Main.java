@@ -100,6 +100,15 @@ public class Main {
                           masterPort = Integer.parseInt(masterServer[1]);
                       }
                   }
+              case "--replicaof":
+                  if(i+1 < args.length){
+                      role = "slave";
+                      String[] masterServer = args[i+1].split(" ");
+                      masterHost = masterServer[0];
+                      masterPort = Integer.parseInt(masterServer[1]);
+                      i++;
+                  }
+                  break;
               default:
                   System.out.println("Unsupported argument");
                   break;
