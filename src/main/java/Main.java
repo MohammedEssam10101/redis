@@ -54,7 +54,7 @@ public class Main {
                  throw new RuntimeException("Stage two of handshake failed!");
              }
              // (3/3) handshake
-             slaveOutput.write("*3\\r\\n$5\\r\\nPSYNC\\r\\n$1\\r\\n?\\r\\n$2\\r\\n-1\\r\\n");
+             slaveOutput.write("*3\r\n$5\r\nPSYNC\r\n$1\r\n?\r\n$2\r\n-1\r\n");
              slaveOutput.flush();
          }
 
