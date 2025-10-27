@@ -95,6 +95,8 @@ public class Main {
                   if(i+1 < args.length){
                       role = "slave";
                       String[] masterServer = args[i+1].split(" ");
+                      System.out.println("args["+(i+1)+"]: " + args[i+1]);
+                      System.out.println(masterServer);
                       masterHost = masterServer[0];
                       masterPort = Integer.parseInt(masterServer[1]);
                       i++;
