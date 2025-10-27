@@ -89,7 +89,9 @@ public class Main {
               case "--port":
                   if(i + 1 < args.length){
                       port = Integer.parseInt(args[i+1]);
+                      System.out.println("before port increase: " + args[i]);
                       i++;
+                      System.out.println("after port increase: " + args[i]);
                   }
               case "--replicaof":
                   if(i+1 < args.length){
