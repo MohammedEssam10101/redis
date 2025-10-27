@@ -91,15 +91,6 @@ public class Main {
                       port = Integer.parseInt(args[i+1]);
                       i++;
                   }
-                  if(i+1 < args.length && args[i+1].equals("--replicaof")){
-                      role = "slave";
-                      i++;
-                      if(i+1 < args.length){
-                          String[] masterServer = args[i+1].split(" ");
-                          masterHost = masterServer[0];
-                          masterPort = Integer.parseInt(masterServer[1]);
-                      }
-                  }
               case "--replicaof":
                   if(i+1 < args.length){
                       role = "slave";
