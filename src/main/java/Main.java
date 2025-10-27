@@ -34,15 +34,25 @@ public class Main {
          if(!role.equals("master")){
              slaveSocket = new Socket(masterHost, masterPort);
              BufferedWriter slaveOutput = new BufferedWriter(new OutputStreamWriter(slaveSocket.getOutputStream()));
+             BufferedReader slaveInput = new BufferedReader(new InputStreamReader(slaveSocket.getInputStream()));
 
              // (1/3) handshake
              slaveOutput.write("*1\r\n$4\r\nPING\r\n");
              slaveOutput.flush();
+             if(!slaveInput.readLine().equals("+PONG\r\n")){
+                 throw new RuntimeException("Stage one of handshake failed!");
+             }
              // (2/3) handshake
              slaveOutput.write("*3\r\n$8\r\nREPLCONF\r\n$14\r\nlistening-port\r\n$4\r\n" + port + "\r\n");
              slaveOutput.flush();
+             if(!slaveInput.readLine().equals("+OK\r\n")){
+                 throw new RuntimeException("Stage two of handshake failed!");
+             }
              slaveOutput.write("*3\r\n$8\r\nREPLCONF\r\n$4\r\ncapa\r\n$6\r\npsync2\r\n");
              slaveOutput.flush();
+             if(!slaveInput.readLine().equals("+OK\r\n")){
+                 throw new RuntimeException("Stage two of handshake failed!");
+             }
          }
 
          while (true){
