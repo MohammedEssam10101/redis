@@ -1,5 +1,7 @@
 public class Info {
     private String role;
+    private String masterReplId = "8371b4fb1155b71f4a04d3e1bc3e18c4a990aeeb";
+    private String masterReplOffset = "0";
 
     Info(String role){
         this.role = role;
@@ -9,7 +11,11 @@ public class Info {
         String info = "";
         info += "#replication\n"; // replication header
         // role
-        info += "role:" + this.role;
+        info += "role:" + this.role + "\n";
+        // replication id
+        info += "master_replid:" + masterReplId + "\n";
+        // replication offset
+        info += "master_repl_offset:" + masterReplOffset;
 
         return info;
     }
