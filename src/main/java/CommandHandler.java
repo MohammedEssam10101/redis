@@ -48,6 +48,9 @@ public class CommandHandler {
                             String infoString = infoCommand(commandParts, info);
                             sendOutput(clientOutput, infoString, RespType.BULK_STRING);
                             break;
+                        case ValidCommands.REPLCONF:
+                            sendOutput(clientOutput, "OK", RespType.SIMPLE_STRING);
+                            break;
                         default:
                             System.out.println("Unsupported command!");
                             break;

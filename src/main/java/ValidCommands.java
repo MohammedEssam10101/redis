@@ -5,5 +5,6 @@ public enum ValidCommands {
     GET,
     CONFIG,
     KEYS,
-    INFO;
+    INFO,
+    REPLCONF;
 }
