@@ -51,6 +51,10 @@ public class CommandHandler {
                         case ValidCommands.REPLCONF:
                             sendOutput(clientOutput, "OK", RespType.SIMPLE_STRING);
                             break;
+                        case ValidCommands.PSYNC:
+                            String message = "FULLRESYNC " + info.getReplId() + " " + info.getReplOffset();
+                            sendOutput(clientOutput, message, RespType.SIMPLE_STRING);
+                            break;
                         default:
                             System.out.println("Unsupported command!");
                             break;

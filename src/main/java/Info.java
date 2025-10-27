@@ -19,4 +19,11 @@ public class Info {
 
         return info;
     }
+
+    String getReplId(){
+        return masterReplId;
+    }
+    String getReplOffset(){
+        return masterReplOffset;
+    }
 }

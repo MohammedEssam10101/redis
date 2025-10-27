@@ -6,5 +6,6 @@ public enum ValidCommands {
     CONFIG,
     KEYS,
     INFO,
-    REPLCONF;
+    REPLCONF,
+    PSYNC;
 }
