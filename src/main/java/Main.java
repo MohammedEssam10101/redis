@@ -35,7 +35,13 @@ public class Main {
              slaveSocket = new Socket(masterHost, masterPort);
              BufferedWriter slaveOutput = new BufferedWriter(new OutputStreamWriter(slaveSocket.getOutputStream()));
 
+             // (1/3) handshake
              slaveOutput.write("*1\r\n$4\r\nPING\r\n");
+             slaveOutput.flush();
+             // (2/3) handshake
+             slaveOutput.write("*3\r\n$8\r\nREPLCONF\r\n$14\r\nlistening-port\r\n$4\r\n" + port + "\r\n");
+             slaveOutput.flush();
+             slaveOutput.write("*3\\r\\n$8\\r\\nREPLCONF\\r\\n$4\\r\\ncapa\\r\\n$6\\r\\npsync2\\r\\n");
              slaveOutput.flush();
          }
 
