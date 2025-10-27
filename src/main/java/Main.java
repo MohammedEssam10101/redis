@@ -93,6 +93,7 @@ public class Main {
                   }
               case "--replicaof":
                   if(i+1 < args.length){
+                      System.out.println("args["+i+"]: " + args[i]);
                       role = "slave";
                       String[] masterServer = args[i+1].split(" ");
                       System.out.println("args["+(i+1)+"]: " + args[i+1]);
