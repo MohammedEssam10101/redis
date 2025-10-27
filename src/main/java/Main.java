@@ -39,7 +39,7 @@ public class Main {
              // (1/3) handshake
              slaveOutput.write("*1\r\n$4\r\nPING\r\n");
              slaveOutput.flush();
-             if(!slaveInput.readLine().equals("+PONG\r\n")){
+             if(!slaveInput.readLine().equals("+PONG")){
                  throw new RuntimeException("Stage one of handshake failed!");
              }
              // (2/3) handshake
