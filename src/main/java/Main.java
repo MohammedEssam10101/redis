@@ -13,6 +13,8 @@ public class Main {
     private static final int DEFAULT_PORT = 6379;
     static int port = DEFAULT_PORT;
     static String role = "master";
+    static String masterHost;
+    static int masterPort;
 
   public static void main(String[] args){
        parseArguments(args);
@@ -20,6 +22,7 @@ public class Main {
        RedisStorage storage = new RedisStorage();
        RDBReader.loadFromFile(rdbDir, rdbFilename, storage);
        ServerSocket serverSocket = null;
+       Socket slaveSocket = null;
 
        try {
          serverSocket = new ServerSocket(port);
@@ -27,6 +30,14 @@ public class Main {
          // Since the tester restarts the program quite often, setting SO_REUSEADDR
          // ensures that we don't run into 'Address already in use' errors
          serverSocket.setReuseAddress(true);
+
+         if(!role.equals("master")){
+             slaveSocket = new Socket(masterHost, masterPort);
+             BufferedWriter slaveOutput = new BufferedWriter(new OutputStreamWriter(slaveSocket.getOutputStream()));
+
+             slaveOutput.write("*1\r\n$4\r\nPING\r\n");
+             slaveOutput.flush();
+         }
 
          while (true){
              // Waiting for connection from client.
@@ -82,6 +93,12 @@ public class Main {
                   }
                   if(i+1 < args.length && args[i+1].equals("--replicaof")){
                       role = "slave";
+                      i++;
+                      if(i+1 < args.length){
+                          String[] masterServer = args[i+1].split(" ");
+                          masterHost = masterServer[0];
+                          masterPort = Integer.parseInt(masterServer[1]);
+                      }
                   }
               default:
                   System.out.println("Unsupported argument");
