@@ -4,6 +4,7 @@ import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.List;
 
 public class CommandHandler {
@@ -54,6 +55,9 @@ public class CommandHandler {
                         case ValidCommands.PSYNC:
                             String message = "FULLRESYNC " + info.getReplId() + " " + info.getReplOffset();
                             sendOutput(clientOutput, message, RespType.SIMPLE_STRING);
+                            String rdbFile = psyncCommand(commandParts, info);
+                            clientOutput.write(rdbFile);
+                            clientOutput.flush();
                             break;
                         default:
                             System.out.println("Unsupported command!");
@@ -204,5 +208,16 @@ public class CommandHandler {
                 break;
         }
         return infoString;
+    }
+    private static String psyncCommand(List<String> commandParts, Info info){
+        String replId = commandParts.get(1);
+        String replOffset = commandParts.get(2);
+        String rdbFile = "";
+        if(replId.equals("?") && replOffset.equals("-1")){
+            byte[] bytes = HexFormat.of().parseHex("524544495330303131fa0972656469732d76657205372e322e30fa0a72656469732d62697473c040fa056374696d65c26d08bc65fa08757365642d6d656dc2b0c41000fa08616f662d62617365c000fff06e3bfec0ff5aa2");
+            String fileContent = new String(bytes);
+            rdbFile = "$" + fileContent.length() + "\r\n" + fileContent;
+        }
+        return rdbFile;
     }
 }
