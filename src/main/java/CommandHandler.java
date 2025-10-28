@@ -1,14 +1,12 @@
 import storage.RedisStorage;
 
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
-import java.io.IOException;
+import java.io.*;
 import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 
 public class CommandHandler {
-    public static void handleCommand(BufferedReader clientInput, BufferedWriter clientOutput, RedisStorage storage, Info info){
+    public static void handleCommand(BufferedReader clientInput, BufferedWriter clientOutput, RedisStorage storage, Info info, OutputStream outputStream){
         String line;
         try{
             while ((line = clientInput.readLine()) != null){
@@ -55,9 +53,7 @@ public class CommandHandler {
                         case ValidCommands.PSYNC:
                             String message = "FULLRESYNC " + info.getReplId() + " " + info.getReplOffset();
                             sendOutput(clientOutput, message, RespType.SIMPLE_STRING);
-                            String rdbFile = psyncCommand(commandParts, info);
-                            clientOutput.write(rdbFile);
-                            clientOutput.flush();
+                            psyncCommand(commandParts, info, outputStream);
                             break;
                         default:
                             System.out.println("Unsupported command!");
@@ -209,15 +205,13 @@ public class CommandHandler {
         }
         return infoString;
     }
-    private static String psyncCommand(List<String> commandParts, Info info){
+    private static void psyncCommand(List<String> commandParts, Info info, OutputStream outputStream) throws IOException {
         String replId = commandParts.get(1);
         String replOffset = commandParts.get(2);
-        String rdbFile = "";
         if(replId.equals("?") && replOffset.equals("-1")){
-            byte[] bytes = HexFormat.of().parseHex("524544495330303131fa0972656469732d76657205372e322e30fa0a72656469732d62697473c040fa056374696d65c26d08bc65fa08757365642d6d656dc2b0c41000fa08616f662d62617365c000fff06e3bfec0ff5aa2");
-            String fileContent = new String(bytes);
-            rdbFile = "$" + bytes.length + "\r\n" + fileContent;
+            byte[] content = HexFormat.of().parseHex("524544495330303131fa0972656469732d76657205372e322e30fa0a72656469732d62697473c040fa056374696d65c26d08bc65fa08757365642d6d656dc2b0c41000fa08616f662d62617365c000fff06e3bfec0ff5aa2");
+            outputStream.write(("$" + content.length + "\r\n").getBytes());
+            outputStream.write(content);
         }
-        return rdbFile;
     }
 }

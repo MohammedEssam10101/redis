@@ -75,8 +75,9 @@ public class Main {
       try{
           BufferedReader clientInput = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
           BufferedWriter clientOutput = new BufferedWriter(new OutputStreamWriter(clientSocket.getOutputStream()));
+          OutputStream outputStream = clientSocket.getOutputStream();
 
-          CommandHandler.handleCommand(clientInput, clientOutput, storage, info);
+          CommandHandler.handleCommand(clientInput, clientOutput, storage, info, outputStream);
       } catch (IOException e) {
           System.out.println("IOException: " + e.getMessage());
       } finally {
