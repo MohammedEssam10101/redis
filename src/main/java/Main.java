@@ -22,7 +22,6 @@ public class Main {
        RedisStorage storage = new RedisStorage();
        RDBReader.loadFromFile(rdbDir, rdbFilename, storage);
        ServerSocket serverSocket = null;
-       Socket slaveSocket = null;
 
        try {
          serverSocket = new ServerSocket(port);
@@ -32,7 +31,7 @@ public class Main {
          serverSocket.setReuseAddress(true);
 
          if(!role.equals("master")){
-             slaveSocket = new Socket(masterHost, masterPort);
+             Socket slaveSocket = new Socket(masterHost, masterPort);
              info.setMasterPort(masterPort);
              BufferedWriter slaveOutput = new BufferedWriter(new OutputStreamWriter(slaveSocket.getOutputStream()));
              BufferedReader slaveInput = new BufferedReader(new InputStreamReader(slaveSocket.getInputStream()));
@@ -57,6 +56,8 @@ public class Main {
              // (3/3) handshake
              slaveOutput.write("*3\r\n$5\r\nPSYNC\r\n$1\r\n?\r\n$2\r\n-1\r\n");
              slaveOutput.flush();
+
+             new Thread( () -> handleClient(slaveSocket, storage, info) ).start();
          }
 
          while (true){

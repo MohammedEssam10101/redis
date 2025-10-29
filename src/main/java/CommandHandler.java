@@ -244,6 +244,6 @@ public class CommandHandler {
         return replicaSetCommandAsStringList;
     }
     private static Boolean isMasterPropgation(Socket socket, Info info){
-        return !info.isMaster() && (socket.getPort() != info.getMasterPort());
+        return !info.isMaster() && (socket.getPort() == info.getMasterPort());
     }
 }
