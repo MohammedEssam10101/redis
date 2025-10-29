@@ -35,6 +35,7 @@ public class Main {
              info.setMasterPort(masterPort);
              BufferedWriter slaveOutput = new BufferedWriter(new OutputStreamWriter(slaveSocket.getOutputStream()));
              BufferedReader slaveInput = new BufferedReader(new InputStreamReader(slaveSocket.getInputStream()));
+             InputStream slaveInputStream = slaveSocket.getInputStream();
 
              // (1/3) handshake
              slaveOutput.write("*1\r\n$4\r\nPING\r\n");
@@ -56,6 +57,29 @@ public class Main {
              // (3/3) handshake
              slaveOutput.write("*3\r\n$5\r\nPSYNC\r\n$1\r\n?\r\n$2\r\n-1\r\n");
              slaveOutput.flush();
+             // Read FULLRESYNC response
+             String fullResyncResponse = slaveInput.readLine();
+             System.out.println("Received FULLRESYNC: " + fullResyncResponse);
+
+             // Read and consume the RDB file
+             // Format: $<length>\r\n<binary data>
+             String rdbHeader = slaveInput.readLine();
+             if(rdbHeader != null && rdbHeader.startsWith("$")) {
+                 int rdbLength = Integer.parseInt(rdbHeader.substring(1));
+                 System.out.println("RDB file length: " + rdbLength);
+
+                 // Read the exact number of bytes for the RDB file
+                 byte[] rdbData = new byte[rdbLength];
+                 int totalRead = 0;
+                 while (totalRead < rdbLength) {
+                     int bytesRead = slaveInputStream.read(rdbData, totalRead, rdbLength - totalRead);
+                     if (bytesRead == -1) {
+                         throw new RuntimeException("Unexpected end of stream while reading RDB file");
+                     }
+                     totalRead += bytesRead;
+                 }
+                 System.out.println("RDB file consumed: " + totalRead + " bytes");
+             }
 
              new Thread( () -> handleClient(slaveSocket, storage, info, true) ).start();
          }
