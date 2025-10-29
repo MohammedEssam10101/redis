@@ -57,7 +57,7 @@ public class Main {
              slaveOutput.write("*3\r\n$5\r\nPSYNC\r\n$1\r\n?\r\n$2\r\n-1\r\n");
              slaveOutput.flush();
 
-             new Thread( () -> handleClient(slaveSocket, storage, info) ).start();
+             new Thread( () -> handleClient(slaveSocket, storage, info, true) ).start();
          }
 
          while (true){
@@ -66,20 +66,20 @@ public class Main {
 
              System.out.println("New client connected successfully!");
 
-             new Thread( () -> handleClient(clientSocket, storage, info) ).start();
+             new Thread( () -> handleClient(clientSocket, storage, info, false) ).start();
          }
        } catch (IOException e) {
          System.out.println("IOException: " + e.getMessage());
        }
   }
 
-  private static void handleClient(Socket clientSocket, RedisStorage storage, Info info){
+  private static void handleClient(Socket clientSocket, RedisStorage storage, Info info, Boolean isMasterConnection){
       try{
           BufferedReader clientInput = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
           BufferedWriter clientOutput = new BufferedWriter(new OutputStreamWriter(clientSocket.getOutputStream()));
           OutputStream outputStream = clientSocket.getOutputStream();
 
-          CommandHandler.handleCommand(clientSocket, clientInput, clientOutput, storage, info, outputStream);
+          CommandHandler.handleCommand(clientSocket, clientInput, clientOutput, storage, info, outputStream, isMasterConnection);
       } catch (IOException e) {
           System.out.println("IOException: " + e.getMessage());
       } finally {

@@ -7,7 +7,7 @@ import java.util.HexFormat;
 import java.util.List;
 
 public class CommandHandler {
-    public static void handleCommand(Socket socket, BufferedReader clientInput, BufferedWriter clientOutput, RedisStorage storage, Info info, OutputStream outputStream){
+    public static void handleCommand(Socket socket, BufferedReader clientInput, BufferedWriter clientOutput, RedisStorage storage, Info info, OutputStream outputStream, Boolean isMasterConnection){
         String line;
         try{
             while ((line = clientInput.readLine()) != null){
@@ -28,7 +28,7 @@ public class CommandHandler {
                         case ValidCommands.SET:
                             setCommand(commandParts, storage);
                             System.out.println("Port: " + socket.getPort());
-                            if(!isMasterPropgation(socket, info)){ // return no response if propagating from master
+                            if(!isMasterConnection){ // return no response if propagating from master
                                 sendOutput(clientOutput, "OK", RespType.SIMPLE_STRING);
                             }
                             if(!info.replicasBufferedWriter.isEmpty()){ // propagate to all replicas
@@ -242,8 +242,5 @@ public class CommandHandler {
             replicaSetCommandAsStringList.add(commandParts.get(4)); // expiry value
         }
         return replicaSetCommandAsStringList;
-    }
-    private static Boolean isMasterPropgation(Socket socket, Info info){
-        return !info.isMaster() && (socket.getPort() == info.getMasterPort());
     }
 }
