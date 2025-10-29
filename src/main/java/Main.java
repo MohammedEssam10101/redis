@@ -33,55 +33,61 @@ public class Main {
          if(!role.equals("master")){
              Socket slaveSocket = new Socket(masterHost, masterPort);
              info.setMasterPort(masterPort);
-             BufferedWriter slaveOutput = new BufferedWriter(new OutputStreamWriter(slaveSocket.getOutputStream()));
-             BufferedReader slaveInput = new BufferedReader(new InputStreamReader(slaveSocket.getInputStream()));
+             // Use raw streams for handshake to avoid BufferedReader issues with binary RDB data
+             InputStream input = slaveSocket.getInputStream();
+             OutputStream output = slaveSocket.getOutputStream();
 
              // (1/3) handshake
-             slaveOutput.write("*1\r\n$4\r\nPING\r\n");
-             slaveOutput.flush();
-             if(!slaveInput.readLine().equals("+PONG")){
-                 throw new RuntimeException("Stage one of handshake failed!");
-             }
-             // (2/3) handshake
-             slaveOutput.write("*3\r\n$8\r\nREPLCONF\r\n$14\r\nlistening-port\r\n$4\r\n" + port + "\r\n");
-             slaveOutput.flush();
-             if(!slaveInput.readLine().equals("+OK")){
-                 throw new RuntimeException("Stage two of handshake failed!");
-             }
-             slaveOutput.write("*3\r\n$8\r\nREPLCONF\r\n$4\r\ncapa\r\n$6\r\npsync2\r\n");
-             slaveOutput.flush();
-             if(!slaveInput.readLine().equals("+OK")){
-                 throw new RuntimeException("Stage two of handshake failed!");
-             }
-             // (3/3) handshake
-             slaveOutput.write("*3\r\n$5\r\nPSYNC\r\n$1\r\n?\r\n$2\r\n-1\r\n");
-             slaveOutput.flush();
-             // Read FULLRESYNC response
-             String fullResyncResponse = slaveInput.readLine();
-             System.out.println("Received FULLRESYNC: " + fullResyncResponse);
+             output.write("*1\r\n$4\r\nPING\r\n".getBytes());
+             output.flush();
+             readUntilCRLF(input); // Read +PONG\r\n
 
-             // Read RDB file header: $<length>\r\n
-             String rdbHeader = slaveInput.readLine();
+             // (2/3) handshake
+             output.write(("*3\r\n$8\r\nREPLCONF\r\n$14\r\nlistening-port\r\n$4\r\n" + port + "\r\n").getBytes());
+             output.flush();
+             readUntilCRLF(input); // Read +OK\r\n
+
+             output.write("*3\r\n$8\r\nREPLCONF\r\n$4\r\ncapa\r\n$6\r\npsync2\r\n".getBytes());
+             output.flush();
+             readUntilCRLF(input); // Read +OK\r\n
+
+             // (3/3) handshake
+             output.write("*3\r\n$5\r\nPSYNC\r\n$1\r\n?\r\n$2\r\n-1\r\n".getBytes());
+             output.flush();
+
+             // Read FULLRESYNC response
+             String fullResync = readUntilCRLF(input);
+             System.out.println("Received: " + fullResync);
+
+             // Read RDB header
+             String rdbHeader = readUntilCRLF(input);
              System.out.println("RDB header: " + rdbHeader);
 
-             if(rdbHeader != null && rdbHeader.startsWith("$")){
+             // Skip RDB data
+             if(rdbHeader.startsWith("$")){
                  int rdbLength = Integer.parseInt(rdbHeader.substring(1));
-                 System.out.println("RDB file length: " + rdbLength);
+                 System.out.println("Skipping " + rdbLength + " bytes of RDB data");
 
-                 // Skip the RDB file by reading and discarding the bytes
-                 char[] rdbBuffer = new char[rdbLength];
-                 int totalRead = 0;
-                 while(totalRead < rdbLength){
-                     int read = slaveInput.read(rdbBuffer, totalRead, rdbLength - totalRead);
-                     if(read == -1){
-                         throw new RuntimeException("Unexpected end of stream while reading RDB");
-                     }
-                     totalRead += read;
+                 byte[] buffer = new byte[4096];
+                 int remaining = rdbLength;
+                 while(remaining > 0){
+                     int toRead = Math.min(remaining, buffer.length);
+                     int bytesRead = input.read(buffer, 0, toRead);
+                     if(bytesRead == -1) break;
+                     remaining -= bytesRead;
                  }
-                 System.out.println("RDB file skipped: " + totalRead + " bytes");
+                 System.out.println("RDB data skipped");
              }
 
-             new Thread( () -> handleClient(slaveSocket, storage, info, true) ).start();
+             // NOW create BufferedReader/Writer for commands
+             BufferedReader slaveInput = new BufferedReader(new InputStreamReader(input));
+             BufferedWriter slaveOutput = new BufferedWriter(new OutputStreamWriter(output));
+
+             System.out.println("Starting command handler thread...");
+
+             new Thread( () ->{
+                 CommandHandler.handleCommand(slaveSocket, slaveInput, slaveOutput, storage, info, output, true);
+             }).start();
          }
 
          while (true){
@@ -153,4 +159,24 @@ public class Main {
           }
       }
   }
+    private static String readUntilCRLF(InputStream input) throws IOException {
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        int prev = -1;
+        int current;
+
+        while((current = input.read()) != -1){
+            buffer.write(current);
+            if(prev == '\r' && current == '\n'){
+                break;
+            }
+            prev = current;
+        }
+
+        String result = buffer.toString();
+        // Remove trailing \r\n
+        if(result.endsWith("\r\n")){
+            result = result.substring(0, result.length() - 2);
+        }
+        return result;
+    }
 }
