@@ -6,6 +6,7 @@ public class Info {
     private String role;
     private String masterReplId = "8371b4fb1155b71f4a04d3e1bc3e18c4a990aeeb";
     private String masterReplOffset = "0";
+    private int masterPort;
     public List<BufferedWriter> replicasBufferedWriter = new ArrayList<>();
 
     Info(String role){
@@ -31,4 +32,17 @@ public class Info {
     String getReplOffset(){
         return masterReplOffset;
     }
+
+    Boolean isMaster(){
+        return role.equals("master");
+    }
+
+    public int getMasterPort() {
+        return masterPort;
+    }
+
+    public void setMasterPort(int masterPort) {
+        this.masterPort = masterPort;
+    }
+
 }

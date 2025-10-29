@@ -1,12 +1,13 @@
 import storage.RedisStorage;
 
 import java.io.*;
+import java.net.Socket;
 import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 
 public class CommandHandler {
-    public static void handleCommand(BufferedReader clientInput, BufferedWriter clientOutput, RedisStorage storage, Info info, OutputStream outputStream){
+    public static void handleCommand(Socket socket, BufferedReader clientInput, BufferedWriter clientOutput, RedisStorage storage, Info info, OutputStream outputStream){
         String line;
         try{
             while ((line = clientInput.readLine()) != null){
@@ -26,8 +27,10 @@ public class CommandHandler {
                             break;
                         case ValidCommands.SET:
                             setCommand(commandParts, storage);
-                            sendOutput(clientOutput, "OK", RespType.SIMPLE_STRING);
-                            if(!info.replicasBufferedWriter.isEmpty()){
+                            if(!isMasterPropgation(socket, info)){ // return no response if propagating from master
+                                sendOutput(clientOutput, "OK", RespType.SIMPLE_STRING);
+                            }
+                            if(!info.replicasBufferedWriter.isEmpty()){ // propagate to all replicas
                                 for(BufferedWriter replicaOutput : info.replicasBufferedWriter){
                                     sendRespArray(replicaOutput, replicaSetCommand(commandParts));
                                 }
@@ -236,5 +239,8 @@ public class CommandHandler {
             replicaSetCommandAsStringList.add(commandParts.get(4)); // expiry value
         }
         return replicaSetCommandAsStringList;
+    }
+    private static Boolean isMasterPropgation(Socket socket, Info info){
+        return !info.isMaster() && (socket.getPort() != info.getMasterPort());
     }
 }
