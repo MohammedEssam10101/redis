@@ -7,7 +7,7 @@ import java.util.HexFormat;
 import java.util.List;
 
 public class CommandHandler {
-    public static void handleCommand(Socket socket, BufferedReader clientInput, BufferedWriter clientOutput, RedisStorage storage, Info info, OutputStream outputStream, Boolean isMasterConnection){
+    public static void handleCommand(BufferedReader clientInput, BufferedWriter clientOutput, RedisStorage storage, Info info, OutputStream outputStream, Boolean isMasterConnection){
         String line;
         try{
             while ((line = clientInput.readLine()) != null){
@@ -27,7 +27,6 @@ public class CommandHandler {
                             break;
                         case ValidCommands.SET:
                             setCommand(commandParts, storage);
-                            System.out.println("Port: " + socket.getPort());
                             if(!isMasterConnection){ // return no response if propagating from master
                                 sendOutput(clientOutput, "OK", RespType.SIMPLE_STRING);
                             }
@@ -165,12 +164,9 @@ public class CommandHandler {
         } else {
             storage.set(key, value);
         }
-        System.out.println("Key: "+key+", value: "+value);
-        System.out.println("finished storing values");
     }
     private static String getCommand(List<String> commandParts, RedisStorage storage){
         String key = commandParts.get(1);
-        System.out.println(key + "  :  " + storage.get(key));
         return storage.get(key);
     }
     private static List<String> configGetCommand(String argument){

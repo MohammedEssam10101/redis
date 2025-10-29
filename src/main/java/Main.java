@@ -86,7 +86,7 @@ public class Main {
              System.out.println("Starting command handler thread...");
 
              new Thread( () ->{
-                 CommandHandler.handleCommand(slaveSocket, slaveInput, slaveOutput, storage, info, output, true);
+                 CommandHandler.handleCommand(slaveInput, slaveOutput, storage, info, output, true);
              }).start();
          }
 
@@ -109,7 +109,7 @@ public class Main {
           BufferedWriter clientOutput = new BufferedWriter(new OutputStreamWriter(clientSocket.getOutputStream()));
           OutputStream outputStream = clientSocket.getOutputStream();
 
-          CommandHandler.handleCommand(clientSocket, clientInput, clientOutput, storage, info, outputStream, isMasterConnection);
+          CommandHandler.handleCommand(clientInput, clientOutput, storage, info, outputStream, isMasterConnection);
       } catch (IOException e) {
           System.out.println("IOException: " + e.getMessage());
       } finally {
