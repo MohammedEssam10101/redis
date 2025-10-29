@@ -56,6 +56,30 @@ public class Main {
              // (3/3) handshake
              slaveOutput.write("*3\r\n$5\r\nPSYNC\r\n$1\r\n?\r\n$2\r\n-1\r\n");
              slaveOutput.flush();
+             // Read FULLRESYNC response
+             String fullResyncResponse = slaveInput.readLine();
+             System.out.println("Received FULLRESYNC: " + fullResyncResponse);
+
+             // Read RDB file header: $<length>\r\n
+             String rdbHeader = slaveInput.readLine();
+             System.out.println("RDB header: " + rdbHeader);
+
+             if(rdbHeader != null && rdbHeader.startsWith("$")){
+                 int rdbLength = Integer.parseInt(rdbHeader.substring(1));
+                 System.out.println("RDB file length: " + rdbLength);
+
+                 // Skip the RDB file by reading and discarding the bytes
+                 char[] rdbBuffer = new char[rdbLength];
+                 int totalRead = 0;
+                 while(totalRead < rdbLength){
+                     int read = slaveInput.read(rdbBuffer, totalRead, rdbLength - totalRead);
+                     if(read == -1){
+                         throw new RuntimeException("Unexpected end of stream while reading RDB");
+                     }
+                     totalRead += read;
+                 }
+                 System.out.println("RDB file skipped: " + totalRead + " bytes");
+             }
 
              new Thread( () -> handleClient(slaveSocket, storage, info, true) ).start();
          }
