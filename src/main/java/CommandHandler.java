@@ -165,6 +165,7 @@ public class CommandHandler {
         } else {
             storage.set(key, value);
         }
+        System.out.println("Key: "+key+", value: "+value);
         System.out.println("finished storing values");
     }
     private static String getCommand(List<String> commandParts, RedisStorage storage){
