@@ -28,7 +28,9 @@ public class CommandHandler {
                             setCommand(commandParts, storage);
                             sendOutput(clientOutput, "OK", RespType.SIMPLE_STRING);
                             if(!info.replicasBufferedWriter.isEmpty()){
-                                sendRespArray(clientOutput, replicaSetCommand(commandParts));
+                                for(BufferedWriter replicaOutput : info.replicasBufferedWriter){
+                                    sendRespArray(replicaOutput, replicaSetCommand(commandParts));
+                                }
                             }
                             break;
                         case ValidCommands.GET:
