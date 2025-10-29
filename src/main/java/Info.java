@@ -1,7 +1,12 @@
+import java.io.BufferedWriter;
+import java.util.ArrayList;
+import java.util.List;
+
 public class Info {
     private String role;
     private String masterReplId = "8371b4fb1155b71f4a04d3e1bc3e18c4a990aeeb";
     private String masterReplOffset = "0";
+    public List<BufferedWriter> replicasBufferedWriter = new ArrayList<>();
 
     Info(String role){
         this.role = role;

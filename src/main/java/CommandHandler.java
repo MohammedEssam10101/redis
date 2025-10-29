@@ -27,6 +27,9 @@ public class CommandHandler {
                         case ValidCommands.SET:
                             setCommand(commandParts, storage);
                             sendOutput(clientOutput, "OK", RespType.SIMPLE_STRING);
+                            if(!info.replicasBufferedWriter.isEmpty()){
+                                sendRespArray(clientOutput, replicaSetCommand(commandParts));
+                            }
                             break;
                         case ValidCommands.GET:
                                 String value = getCommand(commandParts, storage);
@@ -54,6 +57,7 @@ public class CommandHandler {
                             String message = "FULLRESYNC " + info.getReplId() + " " + info.getReplOffset();
                             sendOutput(clientOutput, message, RespType.SIMPLE_STRING);
                             psyncCommand(commandParts, info, outputStream);
+                            info.replicasBufferedWriter.add(clientOutput);
                             break;
                         default:
                             System.out.println("Unsupported command!");
@@ -213,5 +217,22 @@ public class CommandHandler {
             outputStream.write(("$" + content.length + "\r\n").getBytes());
             outputStream.write(content);
         }
+    }
+
+    private static List<String> replicaSetCommand(List<String> commandParts){
+        String key = commandParts.get(1);
+        String value = commandParts.get(2);
+        // To send as resp array to replicas
+        List<String> replicaSetCommandAsStringList = new ArrayList<>();
+        replicaSetCommandAsStringList.add("SET");
+        replicaSetCommandAsStringList.add(key);
+        replicaSetCommandAsStringList.add(value);
+
+        if (commandParts.size() > 4 && (commandParts.get(3).equalsIgnoreCase("EX") || commandParts.get(3).equalsIgnoreCase("PX"))) {
+
+            replicaSetCommandAsStringList.add(commandParts.get(3)); // expiry argument
+            replicaSetCommandAsStringList.add(commandParts.get(4)); // expiry value
+        }
+        return replicaSetCommandAsStringList;
     }
 }
