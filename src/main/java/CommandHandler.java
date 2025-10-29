@@ -27,6 +27,7 @@ public class CommandHandler {
                             break;
                         case ValidCommands.SET:
                             setCommand(commandParts, storage);
+                            System.out.println("Port: " + socket.getPort());
                             if(!isMasterPropgation(socket, info)){ // return no response if propagating from master
                                 sendOutput(clientOutput, "OK", RespType.SIMPLE_STRING);
                             }
@@ -164,6 +165,7 @@ public class CommandHandler {
         } else {
             storage.set(key, value);
         }
+        System.out.println("finished storing values");
     }
     private static String getCommand(List<String> commandParts, RedisStorage storage){
         String key = commandParts.get(1);
