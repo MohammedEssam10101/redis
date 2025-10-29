@@ -169,6 +169,7 @@ public class CommandHandler {
     }
     private static String getCommand(List<String> commandParts, RedisStorage storage){
         String key = commandParts.get(1);
+        System.out.println(key + "  :  " + storage.get(key));
         return storage.get(key);
     }
     private static List<String> configGetCommand(String argument){
