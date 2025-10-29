@@ -107,14 +107,11 @@ public class CommandHandler {
     /* Client Output Methods */
     private static void sendRespArray(BufferedWriter clientOutput, List<String> arrayElements) throws IOException{
         final String newLine = "\r\n";
-        String s = "";
         if(arrayElements != null){
             clientOutput.write("*" + arrayElements.size() + newLine);
             for(String stringElement : arrayElements){
                 clientOutput.write(RespType.BULK_STRING.getPrefix() + stringElement.length() + newLine);
                 clientOutput.write(stringElement + newLine);
-                s += RespType.BULK_STRING.getPrefix() + stringElement.length() + newLine;
-                s += stringElement + newLine;
             }
             clientOutput.flush();
         }
