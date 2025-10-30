@@ -8,19 +8,44 @@ import java.util.HexFormat;
 import java.util.List;
 
 public class CommandHandler {
+    static private class ParsedCommand {
+        public List<String> parts;
+        public long byteLength;
+
+        public ParsedCommand(List<String> parts, long byteLength) {
+            this.parts = parts;
+            this.byteLength = byteLength;
+        }
+
+        public List<String> getParts() {
+            return parts;
+        }
+
+        public long getByteLength() {
+            return byteLength;
+        }
+    }
+
     public static void handleCommand(BufferedReader clientInput, BufferedWriter clientOutput, RedisStorage storage, Info info, OutputStream outputStream, Boolean isMasterConnection){
         String line;
+        ParsedCommand parsedCommandWithByteLength;
         try{
             while ((line = clientInput.readLine()) != null){
                 if(line.startsWith("*")){
-                    List<String> commandParts = respArrayParser(line, clientInput);
+                    parsedCommandWithByteLength = respArrayParser(line, clientInput);
+                    long commandByteLength = parsedCommandWithByteLength.getByteLength();
+                    List<String> commandParts = parsedCommandWithByteLength.getParts();
                     String commandString = commandParts.getFirst().toUpperCase();
-                    System.out.println("Received command: " + commandString);
+                    System.out.println("Received command: " + commandString + " ...");
 
                     ValidCommands command = ValidCommands.valueOf(commandString);
                     switch (command){
                         case ValidCommands.PING:
-                            sendOutput(clientOutput, "PONG", RespType.SIMPLE_STRING);
+                            if(!isMasterConnection){
+                                sendOutput(clientOutput, "PONG", RespType.SIMPLE_STRING);
+                            } else {
+                                info.incrementReplOffset(commandByteLength);
+                            }
                             break;
                         case ValidCommands.ECHO:
                             String echoArgument = commandParts.get(1);
@@ -30,6 +55,8 @@ public class CommandHandler {
                             setCommand(commandParts, storage);
                             if(!isMasterConnection){ // return no response if propagating from master
                                 sendOutput(clientOutput, "OK", RespType.SIMPLE_STRING);
+                            } else {
+                                info.incrementReplOffset(commandByteLength);
                             }
                             if(!info.replicasBufferedWriter.isEmpty()){ // propagate to all replicas
                                 for(BufferedWriter replicaOutput : info.replicasBufferedWriter){
@@ -57,12 +84,12 @@ public class CommandHandler {
                             sendOutput(clientOutput, infoString, RespType.BULK_STRING);
                             break;
                         case ValidCommands.REPLCONF:
-                            replconfCommand(commandParts, clientOutput, info);
+                            replconfCommand(commandParts, clientOutput, info, isMasterConnection, commandByteLength);
                             break;
                         case ValidCommands.PSYNC:
                             String message = "FULLRESYNC " + info.getReplId() + " " + info.getReplOffset();
                             sendOutput(clientOutput, message, RespType.SIMPLE_STRING);
-                            psyncCommand(commandParts, info, outputStream);
+                            psyncCommand(commandParts, outputStream);
                             info.replicasBufferedWriter.add(clientOutput);
                             break;
                         default:
@@ -80,12 +107,17 @@ public class CommandHandler {
     }
 
     /* Client Input Parsing Method */
-    private static List<String> respArrayParser(String arrayHeaderLine, BufferedReader clientInput) throws IOException {
+    private static ParsedCommand respArrayParser(String arrayHeaderLine, BufferedReader clientInput) throws IOException {
+        long totalByteLength = 0;
+        totalByteLength += arrayHeaderLine.getBytes().length + 2; // +2 for the \r\n that readLine() consumed
+
         int numOfElements = Integer.parseInt(arrayHeaderLine.substring(1)); // Remove '*' and parse number of elements
         List<String> elements = new ArrayList<>(numOfElements);
 
         for(int i = 0; i < numOfElements; i++){
             String bulkStringLengthLine = clientInput.readLine(); // Read bulk string length line (e.g., "$4")
+
+            totalByteLength += bulkStringLengthLine.getBytes().length + 2; // +2 for the \r\n
 
             int length = Integer.parseInt(bulkStringLengthLine.substring(1)); // Remove '$' and parse number of characters
             char[] buffer = new char[length];
@@ -95,7 +127,10 @@ public class CommandHandler {
                 int read = clientInput.read(buffer, totalRead, length - totalRead);
                 totalRead += read;
             }
-            elements.add(new String(buffer));
+            String content = new String(buffer);
+            elements.add(content);
+
+            totalByteLength += content.getBytes().length; // Note: Use getBytes() to get accurate byte length, not char length
 
             // Reading and discarding the newline "\r\n" that follows the bulk string content
             String crlf = clientInput.readLine();
@@ -103,9 +138,10 @@ public class CommandHandler {
                 // This check ensures it's indeed an empty line after content, otherwise malformed
                 throw new IOException("Malformed RESP: Expected CRLF after bulk string content, got '" + crlf + "'");
             }
+            totalByteLength += 2; // +2 for the \r\n that readLine() consumed for this empty line
         }
 
-        return elements;
+        return new ParsedCommand(elements, totalByteLength);
     }
 
     /* Client Output Methods */
@@ -215,7 +251,7 @@ public class CommandHandler {
         }
         return infoString;
     }
-    private static void psyncCommand(List<String> commandParts, Info info, OutputStream outputStream) throws IOException {
+    private static void psyncCommand(List<String> commandParts, OutputStream outputStream) throws IOException {
         String replId = commandParts.get(1);
         String replOffset = commandParts.get(2);
         if(replId.equals("?") && replOffset.equals("-1")){
@@ -224,7 +260,7 @@ public class CommandHandler {
             outputStream.write(content);
         }
     }
-    private static void replconfCommand(List<String> commandParts, BufferedWriter clientOutput, Info info) throws IOException{
+    private static void replconfCommand(List<String> commandParts, BufferedWriter clientOutput, Info info, Boolean isMasterConnection, long length) throws IOException{
         String argument = commandParts.get(1);
         switch(argument){
             case "GETACK":
@@ -232,6 +268,9 @@ public class CommandHandler {
                     List<String> arrayParts = new ArrayList<>();
                     arrayParts.addAll(Arrays.asList("REPLCONF", "ACK", info.getReplOffset()));
                     sendRespArray(clientOutput, arrayParts);
+                    if(isMasterConnection){
+                        info.incrementReplOffset(length);
+                    }
                 }
                 break;
             default:

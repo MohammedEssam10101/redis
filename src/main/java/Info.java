@@ -45,4 +45,8 @@ public class Info {
         this.masterPort = masterPort;
     }
 
+    public void incrementReplOffset(long number){
+        this.masterReplOffset += number;
+    }
+
 }
