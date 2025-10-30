@@ -228,7 +228,7 @@ public class CommandHandler {
     private static void replconfCommand(List<String> commandParts, BufferedWriter clientOutput, Info info) throws IOException{
         String argument = commandParts.get(1);
         switch(argument){
-            case "GETACk":
+            case "GETACK":
                 if(commandParts.get(2).equals("*")){
                     List<String> arrayParts = new ArrayList<>();
                     arrayParts.addAll(Arrays.asList("REPLCONF", "ACK", info.getReplOffset()));
