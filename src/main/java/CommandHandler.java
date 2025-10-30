@@ -57,7 +57,7 @@ public class CommandHandler {
                             sendOutput(clientOutput, infoString, RespType.BULK_STRING);
                             break;
                         case ValidCommands.REPLCONF:
-                            sendOutput(clientOutput, "OK", RespType.SIMPLE_STRING);
+                            replconfCommand(commandParts, clientOutput, info);
                             break;
                         case ValidCommands.PSYNC:
                             String message = "FULLRESYNC " + info.getReplId() + " " + info.getReplOffset();
