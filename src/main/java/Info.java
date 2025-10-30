@@ -46,7 +46,10 @@ public class Info {
     }
 
     public void incrementReplOffset(long number){
+        System.out.println("Before: "+ this.masterReplOffset);
+        System.out.println("num to increment: "+number);
         this.masterReplOffset += number;
+        System.out.println("After: "+this.masterReplOffset);
     }
 
 }
