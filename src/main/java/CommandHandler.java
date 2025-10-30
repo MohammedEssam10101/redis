@@ -40,8 +40,8 @@ public class CommandHandler {
                             } else {
                                 info.incrementReplOffset(commandByteLength);
                             }
-                            if(!info.replicasBufferedWriter.isEmpty()){ // propagate to all replicas
-                                for(BufferedWriter replicaOutput : info.replicasBufferedWriter){
+                            if(!info.noConnectedReplicas()){ // propagate to all replicas
+                                for(BufferedWriter replicaOutput : info.getConnectedReplicas()){
                                     Output.sendRespArray(replicaOutput, ReplicaUtil.replicaSetCommand(commandParts));
                                 }
                             }
@@ -72,7 +72,7 @@ public class CommandHandler {
                             String message = "FULLRESYNC " + info.getReplId() + " " + info.getReplOffset();
                             Output.sendOutput(clientOutput, message, RespType.SIMPLE_STRING);
                             Commands.psyncCommand(commandParts, outputStream);
-                            info.replicasBufferedWriter.add(clientOutput);
+                            info.addConnectedReplica(clientOutput);
                             break;
                         case ValidCommands.WAIT:
                             String connectedReplicas = String.valueOf(Commands.waitCommand(commandParts));

@@ -103,11 +103,13 @@ public class Commands {
                 break;
         }
     }
-    public static int waitCommand(List<String> commandParts){
-        int connectedReplicas = 0;
+    public static int waitCommand(List<String> commandParts, Info info){
+        int connectedReplicas;
 
         int replicas = Integer.parseInt(commandParts.get(1));
         long timeout = Long.parseLong(commandParts.get(2));
+
+        connectedReplicas = info.getNumberOfConnectedReplicas();
 
         return connectedReplicas;
     }

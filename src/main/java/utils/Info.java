@@ -9,12 +9,43 @@ public class Info {
     private String masterReplId = "8371b4fb1155b71f4a04d3e1bc3e18c4a990aeeb";
     private String masterReplOffset = "0";
     private int masterPort;
-    public List<BufferedWriter> replicasBufferedWriter = new ArrayList<>();
+    private int numberOfConnectedReplicas = 0;
+    private List<BufferedWriter> connectedReplicas = new ArrayList<>();
 
+    //Constructor
     public Info(String role){
         this.role = role;
     }
 
+    // Getters
+    public String getReplId(){
+        return masterReplId;
+    }
+    public String getReplOffset(){
+        return masterReplOffset;
+    }
+    public int getNumberOfConnectedReplicas() {
+        return numberOfConnectedReplicas;
+    }
+    public List<BufferedWriter> getConnectedReplicas() {
+        return connectedReplicas;
+    }
+    public int getMasterPort() {
+        return masterPort;
+    }
+
+    // Setters
+    public void setMasterPort(int masterPort) {
+        this.masterPort = masterPort;
+    }
+
+
+    public Boolean noConnectedReplicas(){
+        return this.connectedReplicas.isEmpty();
+    }
+    public Boolean isMaster(){
+        return role.equals("master");
+    }
     public String replicationInfo(){
         String info = "";
         info += "#replication\n"; // replication header
@@ -27,28 +58,12 @@ public class Info {
 
         return info;
     }
-
-    public String getReplId(){
-        return masterReplId;
-    }
-    public String getReplOffset(){
-        return masterReplOffset;
-    }
-
-    public Boolean isMaster(){
-        return role.equals("master");
-    }
-
-    public int getMasterPort() {
-        return masterPort;
-    }
-
-    public void setMasterPort(int masterPort) {
-        this.masterPort = masterPort;
-    }
-
     public void incrementReplOffset(long number){
         this.masterReplOffset = String.valueOf(Long.parseLong(this.masterReplOffset) + number);
+    }
+    public void addConnectedReplica(BufferedWriter output){
+        this.connectedReplicas.add(output);
+        this.numberOfConnectedReplicas++;
     }
 
 }
