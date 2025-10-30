@@ -23,9 +23,6 @@ public class Output {
     public static void sendOutput(BufferedWriter clientOutput, String content, RespType type) throws IOException{
         final String newLine = "\r\n";
         switch (type) {
-            case RespType.SIMPLE_STRING:
-                clientOutput.write(type.getPrefix() + content + newLine);
-                break;
             case RespType.BULK_STRING:
                 if(content != null){
                     clientOutput.write(type.getPrefix() + content.length() + newLine);
@@ -33,6 +30,9 @@ public class Output {
                 } else {
                     clientOutput.write(type.getPrefix() + -1 + newLine);
                 }
+                break;
+            default:
+                clientOutput.write(type.getPrefix() + content + newLine);
                 break;
         }
         clientOutput.flush();

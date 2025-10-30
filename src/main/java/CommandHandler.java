@@ -74,6 +74,10 @@ public class CommandHandler {
                             Commands.psyncCommand(commandParts, outputStream);
                             info.replicasBufferedWriter.add(clientOutput);
                             break;
+                        case ValidCommands.WAIT:
+                            String connectedReplicas = String.valueOf(Commands.waitCommand(commandParts));
+                            Output.sendOutput(clientOutput, connectedReplicas, RespType.INTEGER);
+                            break;
                         default:
                             System.out.println("Unsupported command!");
                             break;

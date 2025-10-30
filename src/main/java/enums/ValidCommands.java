@@ -9,5 +9,6 @@ public enum ValidCommands {
     KEYS,
     INFO,
     REPLCONF,
-    PSYNC;
+    PSYNC,
+    WAIT;
 }

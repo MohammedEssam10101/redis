@@ -1,6 +1,5 @@
 package utils;
 
-import com.sun.tools.javac.Main;
 import enums.RespType;
 import storage.RDBReader;
 import storage.RedisStorage;
@@ -104,5 +103,12 @@ public class Commands {
                 break;
         }
     }
+    public static int waitCommand(List<String> commandParts){
+        int connectedReplicas = 0;
 
+        int replicas = Integer.parseInt(commandParts.get(1));
+        long timeout = Long.parseLong(commandParts.get(2));
+
+        return connectedReplicas;
+    }
 }
