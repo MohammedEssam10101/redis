@@ -3,6 +3,7 @@ import storage.RedisStorage;
 import java.io.*;
 import java.net.Socket;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.List;
 
@@ -221,6 +222,21 @@ public class CommandHandler {
             byte[] content = HexFormat.of().parseHex("524544495330303131fa0972656469732d76657205372e322e30fa0a72656469732d62697473c040fa056374696d65c26d08bc65fa08757365642d6d656dc2b0c41000fa08616f662d62617365c000fff06e3bfec0ff5aa2");
             outputStream.write(("$" + content.length + "\r\n").getBytes());
             outputStream.write(content);
+        }
+    }
+    private static void replconfCommand(List<String> commandParts, BufferedWriter clientOutput, Info info) throws IOException{
+        String argument = commandParts.get(1);
+        switch(argument){
+            case "GETACk":
+                if(commandParts.get(2).equals("*")){
+                    List<String> arrayParts = new ArrayList<>();
+                    arrayParts.addAll(Arrays.asList("REPLCONF", "ACK", info.getReplOffset()));
+                    sendRespArray(clientOutput, arrayParts);
+                }
+                break;
+            default:
+                sendOutput(clientOutput, "OK", RespType.SIMPLE_STRING);
+                break;
         }
     }
 
