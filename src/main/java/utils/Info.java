@@ -1,3 +1,5 @@
+package utils;
+
 import java.io.BufferedWriter;
 import java.util.ArrayList;
 import java.util.List;
@@ -9,11 +11,11 @@ public class Info {
     private int masterPort;
     public List<BufferedWriter> replicasBufferedWriter = new ArrayList<>();
 
-    Info(String role){
+    public Info(String role){
         this.role = role;
     }
 
-    String replicationInfo(){
+    public String replicationInfo(){
         String info = "";
         info += "#replication\n"; // replication header
         // role
@@ -26,14 +28,14 @@ public class Info {
         return info;
     }
 
-    String getReplId(){
+    public String getReplId(){
         return masterReplId;
     }
-    String getReplOffset(){
+    public String getReplOffset(){
         return masterReplOffset;
     }
 
-    Boolean isMaster(){
+    public Boolean isMaster(){
         return role.equals("master");
     }
 

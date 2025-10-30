@@ -1,5 +1,6 @@
 import storage.RDBReader;
 import storage.RedisStorage;
+import utils.Info;
 
 import java.io.*;
 import java.net.ServerSocket;
@@ -8,8 +9,8 @@ import java.net.Socket;
 public class Main {
     private static final String DEFAULT_RDB_DIR = "/tmp/redis-files";
     private static final String DEFAULT_RDB_FILENAME = "dump.rdb";
-    static String rdbDir = DEFAULT_RDB_DIR;
-    static String rdbFilename = DEFAULT_RDB_FILENAME;
+    private static String rdbDir = DEFAULT_RDB_DIR;
+    private static String rdbFilename = DEFAULT_RDB_FILENAME;
     private static final int DEFAULT_PORT = 6379;
     static int port = DEFAULT_PORT;
     static String role = "master";

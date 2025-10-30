@@ -9,9 +9,13 @@ import java.nio.file.Paths;
 public class RDBReader {
 
     private static final String RDB_MAGIC = "REDIS";
+    private static String rdbFilename;
+    private static String rdbDir;
 
     public static boolean loadFromFile(String directory, String filename, RedisStorage store) {
         Path filePath = Paths.get(directory, filename);
+        rdbDir = directory;
+        rdbFilename = filename;
 
         if (!Files.exists(filePath)) {
             System.out.println("RDB file not found: " + filePath);
@@ -256,5 +260,13 @@ public class RDBReader {
         int b1 = in.readUnsignedByte();
         int b2 = in.readUnsignedByte();
         return (short) ((b2 << 8) | b1);
+    }
+
+
+    public static String getRdbFilename() {
+        return rdbFilename;
+    }
+    public static String getRdbDir() {
+        return rdbDir;
     }
 }
