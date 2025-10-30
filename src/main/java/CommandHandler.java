@@ -45,6 +45,7 @@ public class CommandHandler {
                                 sendOutput(clientOutput, "PONG", RespType.SIMPLE_STRING);
                             } else {
                                 info.incrementReplOffset(commandByteLength);
+                                System.out.println("PING bytes: "+commandByteLength);
                             }
                             break;
                         case ValidCommands.ECHO:
