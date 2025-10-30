@@ -75,7 +75,7 @@ public class CommandHandler {
                             info.addConnectedReplica(clientOutput);
                             break;
                         case ValidCommands.WAIT:
-                            String connectedReplicas = String.valueOf(Commands.waitCommand(commandParts));
+                            String connectedReplicas = String.valueOf(Commands.waitCommand(commandParts, info));
                             Output.sendOutput(clientOutput, connectedReplicas, RespType.INTEGER);
                             break;
                         default:
