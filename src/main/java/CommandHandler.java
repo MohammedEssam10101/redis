@@ -57,7 +57,6 @@ public class CommandHandler {
                             sendOutput(clientOutput, infoString, RespType.BULK_STRING);
                             break;
                         case ValidCommands.REPLCONF:
-                            System.out.println("Inside REPLCONF case");
                             replconfCommand(commandParts, clientOutput, info);
                             break;
                         case ValidCommands.PSYNC:
@@ -232,7 +231,6 @@ public class CommandHandler {
                 if(commandParts.get(2).equals("*")){
                     List<String> arrayParts = new ArrayList<>();
                     arrayParts.addAll(Arrays.asList("REPLCONF", "ACK", info.getReplOffset()));
-                    System.out.println("array: " + arrayParts);
                     sendRespArray(clientOutput, arrayParts);
                 }
                 break;
