@@ -1,5 +1,12 @@
 package enums;
 
+import utils.SubscriptionInfo;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Set;
+
 public enum ValidCommands {
     PING,
     ECHO,
@@ -11,5 +18,15 @@ public enum ValidCommands {
     REPLCONF,
     PSYNC,
     WAIT,
-    SUBSCRIBE;
+    SUBSCRIBE,
+    UNSUBSCRIBE,
+    PSUBSCRIBE,
+    PUNSUBSCRIBE,
+    QUIT;
+
+
+
+    public static Boolean allowedInSubscribeMode(ValidCommands receivedCommand, Set<ValidCommands> allowedCommands){
+        return allowedCommands.contains(receivedCommand);
+    }
 }

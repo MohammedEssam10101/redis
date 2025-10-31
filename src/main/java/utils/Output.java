@@ -47,7 +47,6 @@ public class Output {
         response += "$" + command.length() + newLine + command + newLine;
         response += "$" + channel.length() + newLine + channel + newLine;
         response += ":" + numOfSubscribedChannels + newLine;
-        System.out.println("Subscribe response: " + response);
 
         clientOutput.write(response);
         clientOutput.flush();
