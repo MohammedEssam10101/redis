@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Set;
 
 public class CommandHandler {
-    private static final Set<ValidCommands> ALLOWED_SUBSCRIBED_MODE_COMMANDS = Set.of(ValidCommands.SUBSCRIBE, ValidCommands.UNSUBSCRIBE, ValidCommands.PUNSUBSCRIBE, ValidCommands.PSUBSCRIBE, ValidCommands.QUIT);
+    private static final Set<ValidCommands> ALLOWED_SUBSCRIBED_MODE_COMMANDS = Set.of(ValidCommands.SUBSCRIBE, ValidCommands.PING, ValidCommands.UNSUBSCRIBE, ValidCommands.PUNSUBSCRIBE, ValidCommands.PSUBSCRIBE, ValidCommands.QUIT);
 
     public static void handleCommand(BufferedReader clientInput, BufferedWriter clientOutput,
                                      RedisStorage storage, Info info, OutputStream outputStream,
