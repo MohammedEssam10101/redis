@@ -42,7 +42,9 @@ public class Output {
     public static void sendSubscribeResponse(BufferedWriter clientOutput, String command, String channel, int numOfSubscribedChannels) throws IOException {
         final String newLine = "\r\n";
         String response = "";
-        response += "*3" + newLine + "$" + command.length() + newLine + command + newLine;
+        response += "*3" + newLine;
+        response += "$" + command.length() + newLine + command + newLine;
+        response += "$" + channel.length() + newLine + channel + newLine;
         response += ":" + numOfSubscribedChannels + newLine;
         System.out.println("Subscribe response: " + response);
 
