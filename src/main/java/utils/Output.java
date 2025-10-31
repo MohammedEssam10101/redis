@@ -4,7 +4,6 @@ import enums.RespType;
 
 import java.io.BufferedWriter;
 import java.io.IOException;
-import java.nio.Buffer;
 import java.util.List;
 
 public class Output {
@@ -39,9 +38,8 @@ public class Output {
         clientOutput.flush();
     }
 
-    public static void sendSubscribeResponse(BufferedWriter clientOutput, String channel, int numOfSubscribedChannels) throws IOException {
+    public static void sendSubCommandResponse(BufferedWriter clientOutput, String command, String channel, int numOfSubscribedChannels) throws IOException {
         final String newLine = "\r\n";
-        final String command = "subscribe";
         String response = "";
         response += "*3" + newLine;
         response += "$" + command.length() + newLine + command + newLine;

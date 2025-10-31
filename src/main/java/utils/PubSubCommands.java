@@ -6,6 +6,7 @@ import java.util.List;
 
 public class PubSubCommands {
     public static void subscribeCommand(BufferedWriter clientOutput, List<String> commandParts, Info info, SubscriptionInfo subInfo) throws IOException {
+        String command = commandParts.get(0);
         String channel = commandParts.get(1);
 
         subInfo.setSubscribeMode(true);
@@ -20,7 +21,7 @@ public class PubSubCommands {
 
         info.channels.addChannel(channel, clientOutput);
 
-        Output.sendSubscribeResponse(clientOutput, channel, numOfSubscribedChennels);
+        Output.sendSubCommandResponse(clientOutput, command, channel, numOfSubscribedChennels);
     }
 
     public static void publishCommand(BufferedWriter clientOutput, List<String> commandParts, Info info) throws IOException {
@@ -36,6 +37,7 @@ public class PubSubCommands {
 
     public static void unsubscribeCommand(BufferedWriter subscriber, List<String> commandParts,
                                           Info info, SubscriptionInfo subInfo) throws IOException {
+        String command = commandParts.get(0);
         String channel = commandParts.get(1);
         // remove subscriber from subscribers list
         info.channels.unsubscribe(channel, subscriber);
@@ -45,6 +47,6 @@ public class PubSubCommands {
             subInfo.removeChannel(channel);
         }
         int numOfSubscribedChennels = subInfo.getNumOfSubscribedChannels();
-        Output.sendSubscribeResponse(subscriber, channel, numOfSubscribedChennels);
+        Output.sendSubCommandResponse(subscriber, command, channel, numOfSubscribedChennels);
     }
 }
