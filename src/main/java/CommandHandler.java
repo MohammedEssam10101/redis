@@ -80,6 +80,11 @@ public class CommandHandler {
                             String connectedReplicas = String.valueOf(Commands.waitCommand(commandParts, info, prevCommand));
                             Output.sendOutput(clientOutput, connectedReplicas, RespType.INTEGER);
                             break;
+                        case ValidCommands.SUBSCRIBE:
+                            String commandStr = command.toString();
+                            String channel = commandParts.get(1);
+                            PubSubCommands.subscribeCommand(clientOutput, commandStr, channel, 1);
+                            break;
                         default:
                             System.out.println("Unsupported command!");
                             break;

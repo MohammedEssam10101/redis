@@ -10,5 +10,6 @@ public enum ValidCommands {
     INFO,
     REPLCONF,
     PSYNC,
-    WAIT;
+    WAIT,
+    SUBSCRIBE;
 }
