@@ -12,6 +12,7 @@ public class CommandHandler {
         String line;
         ParsedCommand parsedCommandWithByteLength;
         try{
+            ValidCommands prevCommand = null;
             while ((line = clientInput.readLine()) != null){
                 if(line.startsWith("*")){
                     parsedCommandWithByteLength = Utils.respArrayParser(line, clientInput);
@@ -21,6 +22,7 @@ public class CommandHandler {
                     System.out.println("Received command: " + commandString + " ...");
 
                     ValidCommands command = ValidCommands.valueOf(commandString);
+
                     switch (command){
                         case ValidCommands.PING:
                             if(!isMasterConnection){
@@ -75,13 +77,14 @@ public class CommandHandler {
                             info.addConnectedReplica(clientOutput);
                             break;
                         case ValidCommands.WAIT:
-                            String connectedReplicas = String.valueOf(Commands.waitCommand(commandParts, info));
+                            String connectedReplicas = String.valueOf(Commands.waitCommand(commandParts, info, prevCommand));
                             Output.sendOutput(clientOutput, connectedReplicas, RespType.INTEGER);
                             break;
                         default:
                             System.out.println("Unsupported command!");
                             break;
                     }
+                    prevCommand = command;
                 }
             }
         } catch (IllegalArgumentException e) {
@@ -89,6 +92,8 @@ public class CommandHandler {
             System.out.println("Unsupported command.");
         } catch (IOException e) {
             System.out.println("IOException: " + e.getMessage());
+        } catch (InterruptedException e) {
+            System.out.println("InterruptedException: " + e.getMessage());
         }
     }
 }

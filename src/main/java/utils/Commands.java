@@ -1,6 +1,7 @@
 package utils;
 
 import enums.RespType;
+import enums.ValidCommands;
 import storage.RDBReader;
 import storage.RedisStorage;
 
@@ -98,19 +99,33 @@ public class Commands {
                     }
                 }
                 break;
+            case "ACK":
+                info.incrementACKsReceived();
+                break;
             default:
                 Output.sendOutput(clientOutput, "OK", RespType.SIMPLE_STRING);
                 break;
         }
     }
-    public static int waitCommand(List<String> commandParts, Info info){
-        int connectedReplicas;
+    public static int waitCommand(List<String> commandParts, Info info, ValidCommands prevCommand) throws IOException, InterruptedException {
+        int connectedReplicas = 0;
 
-        int replicas = Integer.parseInt(commandParts.get(1));
+        int requestedReplicas = Integer.parseInt(commandParts.get(1));
         long timeout = Long.parseLong(commandParts.get(2));
 
-        connectedReplicas = info.getNumberOfConnectedReplicas();
+        if(prevCommand != ValidCommands.SET){
+            connectedReplicas = info.getNumberOfConnectedReplicas();
+        } else {
+            List<String> replconfGetackCommandParts = new ArrayList<>(Arrays.asList("REPLCONF", "GETACK", "*"));
+            for(BufferedWriter replica : info.getConnectedReplicas()){
+                Output.sendRespArray(replica, replconfGetackCommandParts);
+            }
 
+            Thread.sleep(timeout);
+
+            connectedReplicas = Math.min(requestedReplicas, info.getNumberOfACKsReceived());
+            info.setNumberOfACKsReceived(0);
+        }
         return connectedReplicas;
     }
 }

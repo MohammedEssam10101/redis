@@ -10,6 +10,7 @@ public class Info {
     private String masterReplOffset = "0";
     private int masterPort;
     private int numberOfConnectedReplicas = 0;
+    private int numberOfACKsReceived = 0;
     private List<BufferedWriter> connectedReplicas = new ArrayList<>();
 
     //Constructor
@@ -33,10 +34,17 @@ public class Info {
     public int getMasterPort() {
         return masterPort;
     }
+    public int getNumberOfACKsReceived() {
+        return numberOfACKsReceived;
+    }
+
 
     // Setters
     public void setMasterPort(int masterPort) {
         this.masterPort = masterPort;
+    }
+    public void setNumberOfACKsReceived(int numberOfACKsReceived) {
+        this.numberOfACKsReceived = numberOfACKsReceived;
     }
 
 
@@ -60,6 +68,9 @@ public class Info {
     }
     public void incrementReplOffset(long number){
         this.masterReplOffset = String.valueOf(Long.parseLong(this.masterReplOffset) + number);
+    }
+    public void incrementACKsReceived(){
+        this.numberOfACKsReceived++;
     }
     public void addConnectedReplica(BufferedWriter output){
         this.connectedReplicas.add(output);
