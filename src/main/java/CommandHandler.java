@@ -8,7 +8,9 @@ import java.io.*;
 import java.util.List;
 
 public class CommandHandler {
-    public static void handleCommand(BufferedReader clientInput, BufferedWriter clientOutput, RedisStorage storage, Info info, OutputStream outputStream, Boolean isMasterConnection){
+    public static void handleCommand(BufferedReader clientInput, BufferedWriter clientOutput,
+                                     RedisStorage storage, Info info, OutputStream outputStream,
+                                     Boolean isMasterConnection, SubscriptionInfo subInfo){
         String line;
         ParsedCommand parsedCommandWithByteLength;
         try{
@@ -81,9 +83,7 @@ public class CommandHandler {
                             Output.sendOutput(clientOutput, connectedReplicas, RespType.INTEGER);
                             break;
                         case ValidCommands.SUBSCRIBE:
-                            String commandStr = command.toString().toLowerCase();
-                            String channel = commandParts.get(1);
-                            PubSubCommands.subscribeCommand(clientOutput, commandStr, channel, 1);
+                            PubSubCommands.subscribeCommand(clientOutput, commandParts, subInfo);
                             break;
                         default:
                             System.out.println("Unsupported command!");

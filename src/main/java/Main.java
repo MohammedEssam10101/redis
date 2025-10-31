@@ -1,7 +1,9 @@
 import storage.RDBReader;
 import storage.RedisStorage;
 import utils.Info;
+import utils.PubSubCommands;
 import utils.ReplicaUtil;
+import utils.SubscriptionInfo;
 
 import java.io.*;
 import java.net.ServerSocket;
@@ -47,9 +49,10 @@ public class Main {
              BufferedWriter slaveOutput = new BufferedWriter(new OutputStreamWriter(output));
 
              System.out.println("Starting command handler thread...");
+             SubscriptionInfo subInfo = new SubscriptionInfo();
 
              new Thread( () ->{
-                 CommandHandler.handleCommand(slaveInput, slaveOutput, storage, info, output, true);
+                 CommandHandler.handleCommand(slaveInput, slaveOutput, storage, info, output, true, subInfo);
              }).start();
          }
 
@@ -58,21 +61,23 @@ public class Main {
              Socket clientSocket = serverSocket.accept();
 
              System.out.println("New client connected successfully!");
+             SubscriptionInfo subInfo = new SubscriptionInfo();
 
-             new Thread( () -> handleClient(clientSocket, storage, info, false) ).start();
+             new Thread( () -> handleClient(clientSocket, storage, info, false, subInfo) ).start();
          }
        } catch (IOException e) {
          System.out.println("IOException: " + e.getMessage());
        }
   }
 
-  private static void handleClient(Socket clientSocket, RedisStorage storage, Info info, Boolean isMasterConnection){
+  private static void handleClient(Socket clientSocket, RedisStorage storage, Info info,
+                                   Boolean isMasterConnection, SubscriptionInfo subInfo){
       try{
           BufferedReader clientInput = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
           BufferedWriter clientOutput = new BufferedWriter(new OutputStreamWriter(clientSocket.getOutputStream()));
           OutputStream outputStream = clientSocket.getOutputStream();
 
-          CommandHandler.handleCommand(clientInput, clientOutput, storage, info, outputStream, isMasterConnection);
+          CommandHandler.handleCommand(clientInput, clientOutput, storage, info, outputStream, isMasterConnection, subInfo);
       } catch (IOException e) {
           System.out.println("IOException: " + e.getMessage());
       } finally {
