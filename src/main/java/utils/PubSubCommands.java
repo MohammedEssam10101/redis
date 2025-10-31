@@ -6,7 +6,7 @@ import java.util.List;
 
 public class PubSubCommands {
     public static void subscribeCommand(BufferedWriter clientOutput, List<String> commandParts, Info info, SubscriptionInfo subInfo) throws IOException {
-        String command = commandParts.get(0);
+        String command = commandParts.get(0).toLowerCase();
         String channel = commandParts.get(1);
 
         subInfo.setSubscribeMode(true);
@@ -37,7 +37,7 @@ public class PubSubCommands {
 
     public static void unsubscribeCommand(BufferedWriter subscriber, List<String> commandParts,
                                           Info info, SubscriptionInfo subInfo) throws IOException {
-        String command = commandParts.get(0);
+        String command = commandParts.get(0).toLowerCase();
         String channel = commandParts.get(1);
         // remove subscriber from subscribers list
         info.channels.unsubscribe(channel, subscriber);
