@@ -30,7 +30,6 @@ public class PubSubCommands {
         info.channels.publish(channel, message);
 
         String response = ":" + info.channels.getSubscribersCount(channel) + "\r\n";
-
         clientOutput.write(response);
         clientOutput.flush();
     }

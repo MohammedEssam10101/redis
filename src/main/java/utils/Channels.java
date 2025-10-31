@@ -1,10 +1,8 @@
 package utils;
 
 import java.io.BufferedWriter;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+import java.io.IOException;
+import java.util.*;
 
 public class Channels {
     private static Map<String, Set<BufferedWriter>> channelsAndTheirSubscribers = new HashMap<>();
@@ -35,8 +33,13 @@ public class Channels {
         return numOfSubscribers;
     }
 
-    public static void publish(String channel, String message){
-        // publish a message
+    public static void publish(String channel, String message) throws IOException {
+        List<String> messageRespArray = new ArrayList<>(Arrays.asList("message", channel, message));
+
+        Set<BufferedWriter> subscribers = channelsAndTheirSubscribers.get(channel);
+        for(BufferedWriter subscriber : subscribers){
+            Output.sendRespArray(subscriber, messageRespArray);
+        }
     }
 
 }
