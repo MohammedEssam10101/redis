@@ -44,6 +44,7 @@ public class Output {
         String response = "";
         response += "*3" + newLine + "$" + command.length() + newLine + command + newLine;
         response += ":" + numOfSubscribedChannels + newLine;
+        System.out.println("Subscribe response: " + response);
 
         clientOutput.write(response);
         clientOutput.flush();
