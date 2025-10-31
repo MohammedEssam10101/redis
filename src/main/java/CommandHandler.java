@@ -41,7 +41,7 @@ public class CommandHandler {
                                         List<String> response = new ArrayList<>(Arrays.asList("PONG", ""));
                                         Output.sendRespArray(clientOutput, response);
                                     } else {
-                                        Output.sendOutput(clientOutput, "PONG", RespType.SIMPLE_STRING);
+                                        Output.sendOutput(clientOutput, "pong", RespType.SIMPLE_STRING);
                                     }
                                 } else {
                                     info.incrementReplOffset(commandByteLength);
