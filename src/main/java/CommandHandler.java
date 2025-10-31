@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Set;
 
 public class CommandHandler {
-    private static final Set<ValidCommands> ALLOWED_SUBSCRIBED_MODE_COMMANDS = Set.of(ValidCommands.SUBSCRIBE, ValidCommands.PING, ValidCommands.UNSUBSCRIBE, ValidCommands.PUNSUBSCRIBE, ValidCommands.PSUBSCRIBE, ValidCommands.QUIT);
+    private static final Set<ValidCommands> ALLOWED_SUBSCRIBED_MODE_COMMANDS = Set.of(ValidCommands.SUBSCRIBE, ValidCommands.PING, ValidCommands.UNSUBSCRIBE, ValidCommands.PUNSUBSCRIBE, ValidCommands.PSUBSCRIBE, ValidCommands.QUIT, ValidCommands.PUBLISH);
 
     public static void handleCommand(BufferedReader clientInput, BufferedWriter clientOutput,
                                      RedisStorage storage, Info info, OutputStream outputStream,
@@ -97,7 +97,10 @@ public class CommandHandler {
                                 Output.sendOutput(clientOutput, connectedReplicas, RespType.INTEGER);
                                 break;
                             case ValidCommands.SUBSCRIBE:
-                                PubSubCommands.subscribeCommand(clientOutput, commandParts, subInfo);
+                                PubSubCommands.subscribeCommand(clientOutput, commandParts, info, subInfo);
+                                break;
+                            case ValidCommands.PUBLISH:
+                                PubSubCommands.publishCommand(clientOutput, commandParts, info);
                                 break;
                             default:
                                 System.out.println("Unsupported command!");

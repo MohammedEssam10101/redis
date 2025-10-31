@@ -1,8 +1,7 @@
 package utils;
 
 import java.io.BufferedWriter;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 public class Info {
     private String role;
@@ -12,6 +11,8 @@ public class Info {
     private int numberOfConnectedReplicas = 0;
     private int numberOfACKsReceived = 0;
     private List<BufferedWriter> connectedReplicas = new ArrayList<>();
+    public static Channels channels = new Channels();
+
 
     //Constructor
     public Info(String role){

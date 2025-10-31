@@ -5,7 +5,7 @@ import java.io.IOException;
 import java.util.List;
 
 public class PubSubCommands {
-    public static void subscribeCommand(BufferedWriter clientOutput, List<String> commandParts, SubscriptionInfo subInfo) throws IOException {
+    public static void subscribeCommand(BufferedWriter clientOutput, List<String> commandParts, Info info, SubscriptionInfo subInfo) throws IOException {
         String channel = commandParts.get(1);
 
         subInfo.setSubscribeMode(true);
@@ -13,10 +13,25 @@ public class PubSubCommands {
         if(!subInfo.getSubscribedChannels().contains(channel)){
             subInfo.addSubscribedChannel(channel);
             subInfo.incrementNumOfSubscribedChannels();
+            // Add the Channel and the Client subscribe to
         }
 
         int numOfSubscribedChennels = subInfo.getNumOfSubscribedChannels();
 
+        info.channels.addChannel(channel, clientOutput);
+
         Output.sendSubscribeResponse(clientOutput, channel, numOfSubscribedChennels);
+    }
+
+    public static void publishCommand(BufferedWriter clientOutput, List<String> commandParts, Info info) throws IOException {
+        String channel = commandParts.get(1);
+        String message = commandParts.get(2);
+
+        info.channels.publish(channel, message);
+
+        String response = ":" + info.channels.getSubscribersCount(channel) + "\r\n";
+
+        clientOutput.write(response);
+        clientOutput.flush();
     }
 }

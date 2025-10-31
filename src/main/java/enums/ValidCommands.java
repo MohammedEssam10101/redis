@@ -22,7 +22,8 @@ public enum ValidCommands {
     UNSUBSCRIBE,
     PSUBSCRIBE,
     PUNSUBSCRIBE,
-    QUIT;
+    QUIT,
+    PUBLISH;
 
 
 
