@@ -38,10 +38,10 @@ public class CommandHandler {
                             case ValidCommands.PING:
                                 if(!isMasterConnection){
                                     if(subInfo.inSubscribeMode()){
-                                        List<String> response = new ArrayList<>(Arrays.asList("PONG", ""));
+                                        List<String> response = new ArrayList<>(Arrays.asList("pong", ""));
                                         Output.sendRespArray(clientOutput, response);
                                     } else {
-                                        Output.sendOutput(clientOutput, "pong", RespType.SIMPLE_STRING);
+                                        Output.sendOutput(clientOutput, "PONG", RespType.SIMPLE_STRING);
                                     }
                                 } else {
                                     info.incrementReplOffset(commandByteLength);
