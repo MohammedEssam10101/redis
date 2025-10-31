@@ -33,4 +33,18 @@ public class PubSubCommands {
         clientOutput.write(response);
         clientOutput.flush();
     }
+
+    public static void unsubscribeCommand(BufferedWriter subscriber, List<String> commandParts,
+                                          Info info, SubscriptionInfo subInfo) throws IOException {
+        String channel = commandParts.get(1);
+        // remove subscriber from subscribers list
+        info.channels.unsubscribe(channel, subscriber);
+
+        // remove channel from subscribed channels
+        if(subInfo.getSubscribedChannels().contains(channel)){
+            subInfo.removeChannel(channel);
+        }
+        int numOfSubscribedChennels = subInfo.getNumOfSubscribedChannels();
+        Output.sendSubscribeResponse(subscriber, channel, numOfSubscribedChennels);
+    }
 }

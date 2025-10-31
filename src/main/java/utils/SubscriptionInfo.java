@@ -27,4 +27,8 @@ public class SubscriptionInfo {
     public void incrementNumOfSubscribedChannels() {
         this.numOfSubscribedChannels++;
     }
+    public void removeChannel(String channel){
+        this.subscribedChannels.remove(channel);
+        this.numOfSubscribedChannels--;
+    }
 }

@@ -2,6 +2,7 @@ package utils;
 
 import java.io.BufferedWriter;
 import java.io.IOException;
+import java.nio.Buffer;
 import java.util.*;
 
 public class Channels {
@@ -39,6 +40,16 @@ public class Channels {
         Set<BufferedWriter> subscribers = channelsAndTheirSubscribers.get(channel);
         for(BufferedWriter subscriber : subscribers){
             Output.sendRespArray(subscriber, messageRespArray);
+        }
+    }
+
+    public static void unsubscribe(String channel, BufferedWriter subscriber){
+        if(channelsAndTheirSubscribers.containsKey(channel)){
+            Set<BufferedWriter> subscribers = channelsAndTheirSubscribers.get(channel);
+
+            if(subscribers.contains(subscriber)){
+                subscribers.remove(subscriber);
+            }
         }
     }
 
