@@ -81,7 +81,7 @@ public class CommandHandler {
                             Output.sendOutput(clientOutput, connectedReplicas, RespType.INTEGER);
                             break;
                         case ValidCommands.SUBSCRIBE:
-                            String commandStr = command.toString().toUpperCase();
+                            String commandStr = command.toString().toLowerCase();
                             String channel = commandParts.get(1);
                             PubSubCommands.subscribeCommand(clientOutput, commandStr, channel, 1);
                             break;
